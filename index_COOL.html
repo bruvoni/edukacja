@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wormholes: from collapsing stars to other universes</title>
+<meta name="description" content="An animated, interactive journey from the birth of black holes to spinning Kerr black holes, Penrose diagrams and the mathematics of wormholes.">
+<meta name="theme-color" content="#04050c">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/syne@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/syne@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/stix-two-text@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/stix-two-text@5/400-italic.css">
+<style>
+:root{
+  --void:#04050c;
+  --ink:#e8ebf8; --ink-dim:#aab2cf; --ink-faint:#6e7698;
+  --amber:#ffb35c; --hot:#fff1dc; --blue:#7fb8ff; --violet:#c39bff; --rose:#ff8fb1; --mint:#7be0a6;
+  --a1rgb:255,179,92; --a2rgb:127,184,255;
+  --panel:rgba(10,13,34,.66);
+  --line:rgba(160,180,255,.15);
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --spring:cubic-bezier(.34,1.42,.52,1);
+  --fdisp:'Syne','Trebuchet MS',system-ui,sans-serif;
+  --fbody:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fmath:'STIX Two Text','Cambria Math','STIX Two Math','Times New Roman',serif;
+  --gutter:clamp(20px,5vw,64px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--void);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font-family:var(--fbody);color:var(--ink);font-size:clamp(16px,.3vw + 14.8px,18px);line-height:1.68;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(var(--a1rgb),.35)}
+a{color:rgb(var(--a2rgb))}
+img,canvas{display:block}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:-3;pointer-events:none}
+#grade{position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(70% 55% at 88% 8%,rgba(var(--a1rgb),.10),transparent 70%),
+             radial-gradient(65% 55% at 6% 96%,rgba(var(--a2rgb),.09),transparent 70%)}
+#bar{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:40;
+  background:linear-gradient(90deg,rgb(var(--a1rgb)),rgb(var(--a2rgb)))}
+
+/* ---------- depth gauge ---------- */
+#gauge{position:fixed;right:clamp(10px,1.5vw,24px);top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+#gauge a{display:flex;align-items:center;gap:10px;color:var(--ink-faint);text-decoration:none;font-family:var(--fmath);font-style:italic;font-size:15px;line-height:1;padding:2px 0}
+#gauge a span{opacity:0;transform:translateX(8px);transition:opacity .5s var(--ease),transform .5s var(--ease);white-space:nowrap;background:rgba(6,8,22,.7);padding:3px 8px;border-radius:6px}
+#gauge a i{width:9px;height:9px;border-radius:50%;border:1px solid currentColor;transition:all .5s var(--ease);flex:none}
+#gauge a.on{color:rgb(var(--a1rgb))}
+#gauge a.peek span,#gauge a:hover span,#gauge a:focus-visible span{opacity:1;transform:none}
+#gauge a.on i{background:currentColor;box-shadow:0 0 12px currentColor;transform:scale(1.25)}
+@media (max-width:899px){#gauge{display:none}}
+
+/* ---------- hero ---------- */
+#hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+#hero-gl{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 42%;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+#hero.nogl{background:radial-gradient(circle at 50% 42%,#000 0 9vmin,rgba(255,170,80,.75) 9.6vmin,rgba(255,120,40,.25) 14vmin,transparent 34vmin)}
+.hero-text{position:relative;z-index:2;text-align:center;padding:0 var(--gutter) clamp(76px,14vh,140px);max-width:1100px}
+h1.title{font-family:var(--fdisp);font-weight:800;font-size:clamp(60px,15vw,210px);line-height:.86;letter-spacing:-.05em;color:var(--hot);white-space:nowrap;text-shadow:0 0 40px rgba(255,160,80,.28)}
+h1.title .ch{display:inline-block;animation:rise 1.6s var(--spring) both,glowhue 9s ease-in-out infinite;animation-delay:calc(var(--i)*90ms + .2s),calc(var(--i)*-.45s)}
+@keyframes rise{from{opacity:0;transform:translateY(.5em) scale(.7) rotate(calc(var(--r)*1deg));filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes glowhue{0%,100%{color:#fff1dc}30%{color:#ffc27a}55%{color:#ffffff}78%{color:#a9cfff}}
+.sub{margin:22px auto 0;max-width:46ch;font-size:clamp(16px,1.35vw,20px);color:#d5d9ee;opacity:0;animation:fadein 1.6s var(--ease) 1.1s forwards}
+@keyframes fadein{to{opacity:1}}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-dim);text-decoration:none;font-size:13px;opacity:0;animation:fadein 1.5s var(--ease) 1.8s forwards}
+.cue i{display:block;width:1px;height:42px;background:linear-gradient(rgba(255,255,255,0),rgba(255,210,160,.9));animation:drip 2.6s var(--ease) infinite;transform-origin:50% 0}
+@keyframes drip{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(10px);opacity:0}}
+
+/* ---------- layout ---------- */
+.wrap{width:min(1180px,100% - 2*var(--gutter));margin-inline:auto}
+.prose{max-width:68ch}
+.wrap.prose{max-width:none}
+.wrap.prose > *{max-width:68ch}
+.prose p+p,.prose p+.eq,.prose .eq+p,.prose p+details,.prose details+p,.prose p+ul,.prose ul+p{margin-top:1.05em}
+.prose ul{padding-left:1.2em}
+.prose li+li{margin-top:.45em}
+.intro{padding:16vh 0 4vh}
+.intro p:first-child{font-size:clamp(19px,1.7vw,24px);line-height:1.55;color:#e3e7f8}
+.small,.note{font-size:.9em;color:var(--ink-dim)}
+.chapter{position:relative;padding:18vh 0 8vh}
+.ch-head{max-width:920px;margin-bottom:6vh}
+.depth{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1em;margin-bottom:18px}
+.depth .m{font-size:clamp(22px,2.2vw,30px);color:rgb(var(--a1rgb));text-shadow:0 0 18px rgba(var(--a1rgb),.45)}
+.depth small{font-size:14px;color:var(--ink-faint)}
+h2{font-family:var(--fdisp);font-weight:800;font-size:clamp(40px,6.6vw,92px);line-height:.96;letter-spacing:-.035em;color:#fff6ea}
+h2 .w{display:inline-block;white-space:nowrap}
+h2 .ch{display:inline-block;opacity:0;transform:translateY(.55em) rotate(calc(var(--r)*1deg));transition:opacity .9s var(--ease),transform 1.1s var(--spring);transition-delay:calc(var(--i)*32ms)}
+h2.in .ch{opacity:1;transform:none}
+.lede{margin-top:22px;font-size:clamp(18px,1.5vw,22px);line-height:1.55;color:#cdd3ec;max-width:58ch}
+h3{font-family:var(--fdisp);font-weight:700;font-size:clamp(22px,2.1vw,30px);line-height:1.12;letter-spacing:-.015em;color:#fff3e4;margin-bottom:.55em}
+h4{font-family:var(--fbody);font-weight:700;font-size:1.02em;color:#fff3e4;margin-bottom:.3em}
+.block{margin:12vh auto 0}
+.block > h3{margin-bottom:.6em}
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1.1s var(--ease),transform 1.2s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- scrollytelling ---------- */
+.scrolly{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);column-gap:clamp(24px,4vw,64px)}
+.scrolly .stage{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;height:100svh}
+.scrolly .stage canvas{width:100%;height:100%}
+.scrolly .steps{grid-column:1;grid-row:1;padding:22vh 0 32vh;position:relative;z-index:2}
+.step{min-height:88vh;display:flex;align-items:center;padding:4vh 0}
+.card{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,2.3vw,32px);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:.32;transform:translateY(16px) scale(.985);
+  transition:opacity .9s var(--ease),transform 1s var(--ease),border-color .9s var(--ease);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.step.active .card{opacity:1;transform:none;border-color:rgba(var(--a1rgb),.28)}
+.card p+p,.card p+.eq,.card .eq+p,.card p+details,.card details+p,.card .eq+details{margin-top:.8em}
+.card ul{padding-left:1.15em;margin-top:.6em}
+.card li+li{margin-top:.35em}
+@media (max-width:899px){
+  .scrolly{display:block}
+  .scrolly .stage{z-index:0;width:100%}
+  .scrolly .steps{margin-top:-100vh;margin-top:-100svh;padding:62svh 0 24svh}
+  .step{min-height:96svh;align-items:flex-end;padding:0 0 3svh}
+  .card{background:rgba(7,9,26,.86);opacity:.25}
+}
+
+/* ---------- figures & controls ---------- */
+.fig{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(22px,3.2vw,52px);align-items:center}
+.fig.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+.fig.flip > .viz{order:2}
+.viz canvas,.panel canvas{width:100%;border-radius:18px;background:rgba(5,7,20,.58);border:1px solid var(--line);touch-action:pan-y}
+.viz canvas{aspect-ratio:4/3}
+.viz canvas.sq{aspect-ratio:1/1}
+.viz canvas.wide{aspect-ratio:16/10}
+.cap{font-size:.86em;color:var(--ink-dim);margin-top:10px;line-height:1.5}
+@media (max-width:899px){.fig,.fig.flip{grid-template-columns:1fr}.fig.flip > .viz{order:0}}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,22px);max-width:820px;margin-inline:auto}
+.twin figure canvas{aspect-ratio:1/1;width:100%;border-radius:18px;background:rgba(5,7,20,.58);border:1px solid var(--line)}
+.twin figcaption{margin-top:10px;font-size:.88em;color:var(--ink-dim);line-height:1.45}
+.twin figcaption b{display:block;font-family:var(--fdisp);font-size:1.15em;color:#fff3e4;font-weight:700;margin-bottom:2px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:16px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-dim);min-width:150px;flex:1 1 160px}
+.ctl .row{display:flex;justify-content:space-between;gap:10px}
+.ctl output{color:var(--ink);font-family:var(--fmath);font-size:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(var(--a1rgb),.85),rgba(var(--a2rgb),.6))}
+input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(var(--a1rgb),.85),rgba(var(--a2rgb),.6))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8.5px;border-radius:50%;background:#fff6ea;border:0;box-shadow:0 0 0 4px rgba(var(--a1rgb),.25),0 0 18px rgba(var(--a1rgb),.8)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff6ea;border:0;box-shadow:0 0 0 4px rgba(var(--a1rgb),.25),0 0 18px rgba(var(--a1rgb),.8)}
+input[type=range]:focus-visible{outline:2px solid rgb(var(--a2rgb));outline-offset:4px;border-radius:6px}
+.btn{font-family:var(--fbody);font-weight:700;font-size:14px;line-height:1;color:#120d06;background:rgb(var(--a1rgb));border:1px solid transparent;border-radius:999px;padding:11px 17px;cursor:pointer;transition:transform .4s var(--spring),box-shadow .4s var(--ease),background .4s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(var(--a1rgb),.35)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(200,210,255,.25)}
+.btn:focus-visible,.seg button:focus-visible,summary:focus-visible,#gauge a:focus-visible{outline:2px solid rgb(var(--a2rgb));outline-offset:3px}
+.seg{display:inline-flex;border:1px solid rgba(200,210,255,.22);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:600 13.5px var(--fbody);color:var(--ink-dim);background:transparent;border:0;border-radius:999px;padding:8px 13px;cursor:pointer;transition:background .4s var(--ease),color .4s}
+.seg button[aria-pressed=true]{background:rgba(var(--a1rgb),.92);color:#140d05}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.readout{margin-top:12px;font-size:14px;color:var(--ink-dim);min-height:1.6em}
+.readout b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-dim);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.pair{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(12px,2vw,24px)}
+.pair canvas{aspect-ratio:5/4;width:100%}
+@media (max-width:899px){.pair{grid-template-columns:1fr}}
+
+/* ---------- math ---------- */
+.m,.eq{font-family:var(--fmath)}
+.m{font-size:1.08em;white-space:nowrap;opacity:0;transition:opacity .6s}
+.m.ok{opacity:1}
+.eq{max-width:100%;font-size:clamp(21px,2.5vw,33px);line-height:1.5;text-align:center;padding:.55em .1em;white-space:nowrap;color:#f6f2ff}
+.eq.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.card .eq{font-size:clamp(19px,1.9vw,26px)}
+.eq.left{text-align:left}
+.gl{display:inline-block}
+.gl.v{font-style:italic}
+.gl.tx{font-family:var(--fbody);font-style:normal;font-size:.72em;letter-spacing:.01em}
+.gl.bo{margin:0 .24em}
+.gl.cm{margin-right:.2em}
+sub .gl.bo,sup .gl.bo,.ss .gl.bo{margin:0 .06em}
+.gl.fe{margin-right:.14em}
+.gl.big{font-size:1.55em;line-height:1;vertical-align:-.2em;transform-origin:50% 60%}
+.gl.fly{color:rgb(var(--a1rgb));text-shadow:0 0 14px rgba(var(--a1rgb),.55)}
+.eq:not(.on) .gl{opacity:0}
+.sp1{display:inline-block;width:.17em}.sp2{display:inline-block;width:.3em}.sp3{display:inline-block;width:1em}
+.m sup,.eq sup,.m sub,.eq sub{font-size:.66em;line-height:0}
+.m sup,.eq sup{vertical-align:.62em}
+.m sub,.eq sub{vertical-align:-.28em}
+.ss{display:inline-flex;flex-direction:column;vertical-align:.66em;font-size:.66em;line-height:1.02;margin-left:.03em}
+.fg.v{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .14em;line-height:1.18}
+.frac>.fn{padding:0 .16em .06em}
+.frac>.fd{padding:.1em .16em 0;position:relative}
+.frac>.fd::before{content:"";position:absolute;left:0;right:0;top:0;height:.055em;min-height:1px;background:currentColor;transform:scaleX(0);transition:transform 1s var(--ease) .15s}
+.on .frac>.fd::before,.m .frac>.fd::before{transform:none}
+.m .frac{font-size:.86em}
+.sqrt{display:inline-flex;align-items:stretch;vertical-align:baseline}
+.sqrt>.rs{transform:scaleY(1.12);transform-origin:50% 70%;margin-right:-.03em}
+.rad{position:relative;padding:.08em .06em 0 .04em}
+.rad::before{content:"";position:absolute;left:0;right:0;top:.04em;height:.055em;min-height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform 1s var(--ease) .25s}
+.on .rad::before,.m .rad::before{transform:none}
+.hl{color:#ffcf8a}
+.hlb{color:#a9d2ff}
+.flyer{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font-family:var(--fmath);font-style:italic;color:#fff2d8;text-shadow:0 0 18px rgba(var(--a1rgb),1),0 0 42px rgba(var(--a1rgb),.7);will-change:transform,opacity}
+
+/* ---------- proofs & tables ---------- */
+details.proof{margin-top:1.1em;border-left:2px solid rgba(var(--a2rgb),.55);padding:.15em 0 .15em 1.05em}
+details.proof summary{cursor:pointer;font-weight:700;color:rgb(var(--a2rgb));list-style:none;font-size:.95em}
+details.proof summary::-webkit-details-marker{display:none}
+details.proof summary::before{content:"+";display:inline-block;width:1.1em;transition:transform .4s var(--ease)}
+details.proof[open] summary::before{transform:rotate(45deg)}
+details.proof > div{padding-top:.5em}
+details.proof .eq{font-size:clamp(18px,1.8vw,24px);padding:.35em 0}
+.compare{width:100%;border-collapse:collapse;font-size:.94em;margin-top:8px}
+.compare th,.compare td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.compare thead th{font-family:var(--fdisp);font-size:1.15em;color:#fff3e4;font-weight:700}
+.compare tbody th{color:var(--ink-dim);font-weight:600;width:24%}
+.compare td:nth-child(3){color:#ffe2bd}
+.tablewrap{overflow-x:auto;margin-top:2vh}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);margin-top:3vh}
+.trio > div{border-top:1px solid rgba(var(--a1rgb),.4);padding-top:14px}
+.trio p{font-size:.94em;color:#cdd3ec}
+@media (max-width:899px){.trio{grid-template-columns:1fr}}
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,40px);margin-top:4vh}
+.verdict > div{padding:22px 22px 24px;border-radius:20px;border:1px solid var(--line);background:rgba(8,10,28,.55)}
+.verdict h4{font-family:var(--fdisp);font-size:1.25em;margin-bottom:.5em}
+.verdict ul{padding-left:1.1em;font-size:.94em;color:#cdd3ec}
+.verdict li+li{margin-top:.5em}
+.verdict .k1 h4{color:var(--mint)} .verdict .k2 h4{color:var(--amber)} .verdict .k3 h4{color:var(--rose)}
+@media (max-width:899px){.verdict{grid-template-columns:1fr}}
+
+/* ---------- calculator ---------- */
+.calc-out{padding:clamp(20px,3vw,36px);border-radius:22px;border:1px solid rgba(var(--a1rgb),.25);background:radial-gradient(120% 90% at 0% 0%,rgba(var(--a1rgb),.12),rgba(8,10,28,.6) 60%)}
+.calc-out .lbl{font-size:14px;color:var(--ink-dim)}
+.calc-big{font-family:var(--fdisp);font-weight:800;font-size:clamp(34px,4.6vw,60px);line-height:1.05;letter-spacing:-.02em;color:#fff3e4;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.calc-mass{font-family:var(--fmath);font-size:20px;color:rgb(var(--a1rgb))}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+.presets .btn{padding:9px 14px;font-size:13px}
+
+/* ---------- footer ---------- */
+.refs{columns:2;column-gap:48px;font-size:.88em;color:var(--ink-dim);margin-top:3vh}
+.refs li{break-inside:avoid;margin-bottom:.7em;list-style:none}
+@media (max-width:899px){.refs{columns:1}}
+footer{padding:12vh 0 10vh;color:var(--ink-faint);font-size:.88em}
+footer .end{font-family:var(--fdisp);font-weight:800;font-size:clamp(30px,5vw,64px);letter-spacing:-.03em;color:#fff3e4;line-height:1;margin-bottom:24px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="grade" aria-hidden="true"></div>
+<div id="bar" aria-hidden="true"></div>
+
+<nav id="gauge" aria-label="Chapters">
+  <a href="#hero" data-sec="hero"><span>Start</span><i></i></a>
+  <a href="#birth" data-sec="birth"><span>birth, r = ∞</span><i></i></a>
+  <a href="#spin" data-sec="spin"><span>spin, r = 6M</span><i></i></a>
+  <a href="#kerr" data-sec="kerr"><span>ergosphere, r = 2M</span><i></i></a>
+  <a href="#penrose" data-sec="penrose"><span>the map, r = r₊</span><i></i></a>
+  <a href="#throat" data-sec="throat"><span>wormholes, r = 0</span><i></i></a>
+  <a href="#verdict" data-sec="verdict"><span>epilogue, r &lt; 0</span><i></i></a>
+</nav>
+
+<header id="hero" data-a1="#ffb35c" data-a2="#7fb8ff">
+  <canvas id="hero-gl" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1 class="title" id="title" aria-label="Wormholes">Wormholes</h1>
+    <p class="sub">How a dying star becomes a black hole, why a spinning black hole is far stranger than a still one, and how the geometry of spacetime leaves a door ajar to other universes.</p>
+  </div>
+  <a class="cue" href="#intro"><span>Scroll to fall in</span><i></i></a>
+</header>
+
+<section id="intro" class="intro wrap prose" data-a1="#ffb35c" data-a2="#7fb8ff">
+  <p class="rv">This page is a fall. Each chapter takes you closer to the centre of a black hole, and the marker on the right tracks your radial coordinate <span class="m">r</span>, the number general relativity uses to say how far out you are.</p>
+  <p class="note rv">A note on units: relativists usually set <span class="m">G = c = 1</span>, which turns mass into a length. Then <span class="m">M</span> stands for <span class="m">GM/c^2</span>; for the Sun, <span class="m">M_{\odot} \approx 1.48\,\text{km}</span>. Where it helps, the constants are written out.</p>
+</section>
+
+<!-- =================== CHAPTER 1 =================== -->
+<section class="chapter" id="birth" data-a1="#ffb35c" data-a2="#ff7a5c">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="depth"><span class="m">r = \infty</span><small>Chapter 1: watching from far away</small></p>
+      <h2 class="split">Where black holes come from</h2>
+      <p class="lede">A black hole is what remains when gravity finally wins an argument it has been having with a star for millions of years.</p>
+    </header>
+  </div>
+
+  <div class="scrolly wrap" id="collapse">
+    <div class="stage"><canvas aria-label="Animation: a massive star burns, collapses, explodes and leaves a black hole"></canvas></div>
+    <div class="steps">
+      <div class="step"><div class="card">
+        <h3>A star is a tug-of-war</h3>
+        <p>Every layer of a star is pulled inward by the weight of everything above it. What holds it up is the pressure of gas heated by nuclear fusion in the core. A stable star sits exactly at the balance point, layer by layer:</p>
+        <div class="eq">\frac{dP}{dr} = -\frac{G\,m(r)\,\rho(r)}{r^2}</div>
+        <p class="small">Pressure <span class="m">P</span> has to fall off with radius just fast enough to carry the mass <span class="m">m(r)</span> inside radius <span class="m">r</span>; <span class="m">\rho</span> is the density. This is hydrostatic equilibrium.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>An onion with an iron heart</h3>
+        <p>In stars born with more than about eight solar masses, the core burns through one fuel after another: hydrogen into helium, helium into carbon, then neon, oxygen and silicon. Each fuel burns hotter and faster than the last. Hydrogen lasts millions of years; silicon, about a day.</p>
+        <p>The ashes pile up in shells around a core of iron, and iron is a dead end. Its nucleus sits near the peak of nuclear binding energy, about <span class="m">8.8\,\text{MeV}</span> per nucleon, so fusing it costs energy instead of releasing it. The iron core grows, and nothing inside it burns any more.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>Collapse in a heartbeat</h3>
+        <p>The iron core is held up by electrons that resist being squeezed together (degeneracy pressure, a quantum effect). That support fails above about <span class="m">1.4\,M_{\odot}</span>, the Chandrasekhar limit. Electrons are then crushed into protons:</p>
+        <div class="eq">p + e^- \to n + \nu_e</div>
+        <p>With its pressure gone, the core falls inward at up to a quarter of the speed of light. In a fraction of a second an Earth-sized ball of iron becomes a ball of neutrons about 20 km across. It stiffens, rebounds, and the shock wave, pushed by a flood of neutrinos, can blow the rest of the star apart: a supernova.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>Three possible remains</h3>
+        <p>What is left depends mostly on the mass of the leftover core:</p>
+        <ul>
+          <li>below about <span class="m">1.4\,M_{\odot}</span>: a <b>white dwarf</b>, the fate of lighter stars that never collapse;</li>
+          <li>up to about <span class="m">2\text{–}3\,M_{\odot}</span>: a <b>neutron star</b>, held up by neutrons and nuclear forces;</li>
+          <li>above that, no known force can stop the collapse: a <b>black hole</b>.</li>
+        </ul>
+        <p>Some heavy stars may not explode at all: the shock stalls and the whole star quietly falls in. Astronomers are watching a few candidate “failed supernovae”.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>A horizon is born</h3>
+        <p>The core keeps shrinking. How fast would something need to move to escape from its surface? The escape speed <span class="m">v = \sqrt{2GM/r}</span> grows as <span class="m">r</span> shrinks, and when it reaches the speed of light, nothing can leave. That happens at the Schwarzschild radius:</p>
+        <div class="eq">r_s = \frac{2G\src{core}{M}}{\src{light}{c}^2}</div>
+        <p>For one solar mass, <span class="m">r_s \approx 2.95\,\text{km}</span>.</p>
+        <details class="proof"><summary>Show the derivation</summary><div>
+          <p>A projectile of mass <span class="m">m</span> launched at speed <span class="m">v</span> from radius <span class="m">r</span> just escapes when its total energy is zero:</p>
+          <div class="eq">\frac{1}{2}mv^2 - \frac{GMm}{r} = 0 \;\Rightarrow\; v_{esc} = \sqrt{\frac{2GM}{r}}</div>
+          <p>Set <span class="m">v_{esc} = c</span> and solve for the radius:</p>
+          <div class="eq">c^2 = \frac{2GM}{r_s} \;\Rightarrow\; r_s = \frac{2GM}{c^2}</div>
+          <p>John Michell (1783) and Pierre-Simon Laplace (1796) used exactly this argument to imagine “dark stars”. It is not rigorous: in Newton's picture light could climb partway out before falling back, whereas in relativity nothing from inside escapes at all. Karl Schwarzschild's exact 1916 solution of Einstein's equations puts the event horizon at the very same radius, which is a lucky coincidence.</p>
+        </div></details>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <div class="fig rv">
+      <div class="prose">
+        <h3>How small would you have to squeeze it?</h3>
+        <p>Anything becomes a black hole if it is compressed inside its own Schwarzschild radius. The radius grows in direct proportion to the mass, so the biggest black holes are the least dense.</p>
+        <div class="presets" role="group" aria-label="Example masses">
+          <button class="btn ghost" data-m="-28.453">You (70 kg)</button>
+          <button class="btn ghost" data-m="-5.522">Earth</button>
+          <button class="btn ghost" data-m="0">Sun</button>
+          <button class="btn ghost" data-m="1.322">Cygnus X-1</button>
+          <button class="btn ghost" data-m="6.633">Sagittarius A*</button>
+          <button class="btn ghost" data-m="9.813">M87*</button>
+        </div>
+        <label class="ctl" style="max-width:none"><span class="row"><span>Mass (logarithmic slider)</span></span>
+          <input type="range" id="calc-m" min="-30" max="10.5" step="0.001" value="0" aria-label="Mass, logarithmic scale"></label>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <div class="lbl">Mass</div>
+        <div class="calc-mass" id="calc-mass"></div>
+        <div class="lbl" style="margin-top:14px">Schwarzschild radius</div>
+        <div class="calc-big" id="calc-r"></div>
+        <p class="small" id="calc-cmp"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap block prose">
+    <h3>Other roads to a black hole</h3>
+    <p>Collapsing stars are not the only route.</p>
+  </div>
+  <div class="wrap trio">
+    <div class="rv"><h4>Mergers</h4><p>Two black holes in orbit radiate gravitational waves, spiral together and merge. The first detection, in September 2015, caught holes of about 36 and 29 solar masses merging into one of about 62, with roughly three solar masses turned into the energy of the wave.</p></div>
+    <div class="rv"><h4>Giants at galaxy centres</h4><p>Nearly every large galaxy hosts a supermassive black hole of millions to billions of solar masses. How they grew so big so early is still debated: from stellar seeds feeding fast, or from huge gas clouds collapsing directly.</p></div>
+    <div class="rv"><h4>Primordial black holes</h4><p>Dense pockets in the very early universe might have collapsed on their own, making black holes of almost any mass. They remain hypothetical, and searches keep narrowing where they could hide.</p></div>
+  </div>
+</section>
+
+<!-- =================== CHAPTER 2 =================== -->
+<section class="chapter" id="spin" data-a1="#7fb8ff" data-a2="#ffb35c">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="depth"><span class="m">r = 6M</span><small>Chapter 2: the last stable orbit</small></p>
+      <h2 class="split">Still versus spinning</h2>
+      <p class="lede">The black hole in most textbooks sits perfectly still. The black holes in the sky almost certainly spin, and spin changes nearly everything.</p>
+    </header>
+
+    <div class="prose rv">
+      <h3>Why real black holes spin</h3>
+      <p>Stars rotate: the Sun turns about once every 25 days. When a rotating object shrinks, it spins faster, like a figure skater pulling in their arms, because angular momentum is conserved. A collapsing core shrinks by a factor of tens of thousands, so even a lazy rotation becomes furious.</p>
+      <div class="eq">I_i\,\omega_i = I_f\,\omega_f \;\Rightarrow\; \omega_f = \omega_i\left(\frac{R_i}{R_f}\right)^2</div>
+      <details class="proof"><summary>Show the calculation</summary><div>
+        <p>For a sphere of mass <span class="m">M</span> and radius <span class="m">R</span>, the moment of inertia is <span class="m">I = kMR^2</span> (<span class="m">k = 2/5</span> if uniform). If <span class="m">L = I\omega</span>, <span class="m">M</span> and <span class="m">k</span> stay fixed, then <span class="m">R_i^2\omega_i = R_f^2\omega_f</span>, which gives the formula above.</p>
+        <p>Shrink a Sun-like star (<span class="m">R_i \approx 700\,000\,\text{km}</span>, period 25 days) to <span class="m">R_f = 10\,\text{km}</span>. The spin rate rises by <span class="m">(7\times 10^4)^2 \approx 4.9\times 10^9</span>, so the period falls to <span class="m">25\,\text{d} / 4.9\times10^9 \approx 0.4\,\text{ms}</span>. Real cores lose some angular momentum on the way, which is why newborn neutron stars spin “only” tens to hundreds of times a second, and why black holes are born spinning.</p>
+      </div></details>
+      <p>Once a black hole settles down it forgets almost everything about the star that made it. Its exterior is completely described by three numbers: mass <span class="m">M</span>, angular momentum <span class="m">J</span> and charge <span class="m">Q</span> (the “no-hair” theorems). Real black holes are almost neutral, so two numbers remain. With <span class="m">J = 0</span> you get Karl Schwarzschild's solution of 1916; with <span class="m">J \ne 0</span>, the one Roy Kerr found in 1963.</p>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <div class="twin rv">
+      <figure><canvas id="twin-s" aria-label="Schwarzschild black hole: gas falls straight in"></canvas>
+        <figcaption><b>Schwarzschild</b>Mass only. Infalling gas drops straight in; no direction is special.</figcaption></figure>
+      <figure><canvas id="twin-k" aria-label="Kerr black hole: gas is swept around by frame dragging"></canvas>
+        <figcaption><b>Kerr</b>Mass and spin. The same gas is swept around the hole: spacetime itself is dragged. Dashed: the ergosphere.</figcaption></figure>
+    </div>
+    <div class="prose" style="margin:4vh auto 0">
+      <p>Spin enters every formula through a single length, the spin parameter:</p>
+      <div class="eq" id="eq-a">a = \frac{\src{kerr}{J}}{Mc}</div>
+      <p>A horizon can only exist if <span class="m">a \le GM/c^2</span>, so astronomers quote the dimensionless spin <span class="m">a_* = cJ/(GM^2)</span>, between 0 and 1. Crush the Sun while keeping its angular momentum and you would get <span class="m">a_* \approx 0.2</span>; X-ray measurements suggest that some black holes, such as Cygnus X-1, spin at more than 90% of the maximum.</p>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <h3 class="rv">Side by side</h3>
+    <div class="tablewrap rv">
+      <table class="compare">
+        <thead><tr><th></th><th>Schwarzschild</th><th>Kerr</th></tr></thead>
+        <tbody>
+          <tr><th>Found</th><td>Karl Schwarzschild, 1916</td><td>Roy Kerr, 1963</td></tr>
+          <tr><th>Described by</th><td>mass <span class="m">M</span></td><td>mass <span class="m">M</span> and angular momentum <span class="m">J</span></td></tr>
+          <tr><th>Shape</th><td>perfectly spherical</td><td>flattened, symmetric about the spin axis</td></tr>
+          <tr><th>Horizons</th><td>one, at <span class="m">r = 2M</span></td><td>two, at <span class="m">r_{\pm} = M \pm \sqrt{M^2 - a^2}</span></td></tr>
+          <tr><th>Ergosphere</th><td>none</td><td>out to <span class="m">r_E = M + \sqrt{M^2 - a^2\cos^2\theta}</span></td></tr>
+          <tr><th>Singularity</th><td>a point, unavoidable once inside</td><td>a ring of radius <span class="m">a</span>, avoidable on some paths</td></tr>
+          <tr><th>Innermost stable orbit</th><td><span class="m">6M</span></td><td>from <span class="m">M</span> (with the spin) to <span class="m">9M</span> (against it)</td></tr>
+          <tr><th>Maths beyond the horizon</th><td>a white hole and one other universe</td><td>an endless chain of universes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="wrap block prose">
+    <h3 class="rv">The two metrics</h3>
+    <p class="rv">In Einstein's theory, gravity is stored in the metric: the rule <span class="m">ds^2</span> for the interval between neighbouring events. Here are both black holes in the coordinates their discoverers used (<span class="m">G = c = 1</span>):</p>
+    <div class="eq">ds^2 = -\left(1-\frac{2M}{r}\right)dt^2 + \frac{dr^2}{1-\frac{2M}{r}} + r^2\,d\Omega^2</div>
+    <div class="eq">ds^2 = -\left(1-\frac{2Mr}{\Sigma}\right)dt^2 \hl{\,-\,\frac{4Mar\sin^2\theta}{\Sigma}\,dt\,d\phi} + \frac{\Sigma}{\Delta}dr^2</div>
+    <div class="eq">+\;\Sigma\,d\theta^2 + \left(r^2+a^2+\frac{2Ma^2r\sin^2\theta}{\Sigma}\right)\sin^2\theta\,d\phi^2</div>
+    <div class="eq">\Sigma = r^2 + a^2\cos^2\theta, \qquad \Delta = r^2 - 2Mr + a^2</div>
+    <p>The first line is Schwarzschild; the next two are Kerr, in Boyer–Lindquist coordinates. The highlighted term mixes time with the rotation angle <span class="m">\phi</span>: it is the mathematical fingerprint of frame dragging. Two more places matter later: where <span class="m">\Delta = 0</span> (the horizons) and where <span class="m">\Sigma = 0</span> (the singularity).</p>
+    <details class="proof"><summary>Check: Kerr with no spin is Schwarzschild</summary><div>
+      <p>Put <span class="m">a = 0</span>. Then <span class="m">\Sigma = r^2</span> and <span class="m">\Delta = r^2 - 2Mr</span>, so</p>
+      <div class="eq">\frac{\Sigma}{\Delta}dr^2 = \frac{r^2\,dr^2}{r^2 - 2Mr} = \frac{dr^2}{1-\frac{2M}{r}}</div>
+      <p>The cross term is proportional to <span class="m">a</span> and vanishes, <span class="m">1 - 2Mr/\Sigma = 1 - 2M/r</span>, and the angular part becomes <span class="m">r^2(d\theta^2 + \sin^2\theta\,d\phi^2) = r^2\,d\Omega^2</span>. Every term matches.</p>
+    </div></details>
+  </div>
+
+  <div class="wrap block">
+    <div class="fig">
+      <div class="prose">
+        <h3>Same mass, different fate</h3>
+        <p>The sharpest mathematical difference between Newton and Einstein shows up in orbits. With the particle's conserved energy and angular momentum <span class="m">L</span>, its radial motion around a Schwarzschild black hole is exactly that of a ball rolling in a one-dimensional landscape:</p>
+        <div class="eq">\frac{1}{2}\left(\frac{dr}{d\tau}\right)^2 + V(r) = \varepsilon</div>
+        <div class="eq">V(r) = -\frac{M}{r} + \frac{L^2}{2r^2}\hl{\, - \,\frac{ML^2}{r^3}}</div>
+        <p>The first two terms are Newton's gravity and the centrifugal barrier. The highlighted third term is Einstein's entire correction. Far away it is negligible; close in, it beats the centrifugal barrier and pulls everything down.</p>
+        <details class="proof"><summary>Show the derivation</summary><div>
+          <p>The metric does not depend on <span class="m">t</span> or <span class="m">\phi</span>, so two quantities are conserved along a free-fall path: <span class="m">E = (1-2M/r)\,dt/d\tau</span> and <span class="m">L = r^2\,d\phi/d\tau</span>. A massive particle also obeys <span class="m">g_{\mu\nu}u^\mu u^\nu = -1</span>. In the equatorial plane:</p>
+          <div class="eq">-\frac{E^2}{1-\frac{2M}{r}} + \frac{1}{1-\frac{2M}{r}}\left(\frac{dr}{d\tau}\right)^2 + \frac{L^2}{r^2} = -1</div>
+          <p>Multiply by <span class="m">1 - 2M/r</span> and rearrange:</p>
+          <div class="eq">\left(\frac{dr}{d\tau}\right)^2 = E^2 - \left(1-\frac{2M}{r}\right)\left(1+\frac{L^2}{r^2}\right)</div>
+          <p>Expanding the product and halving gives the energy equation above, with <span class="m">\varepsilon = (E^2-1)/2</span>. Circular orbits sit where <span class="m">V'(r) = 0</span>:</p>
+          <div class="eq">\frac{M}{r^2} - \frac{L^2}{r^3} + \frac{3ML^2}{r^4} = 0 \;\Rightarrow\; r = \frac{L^2 \pm \sqrt{L^4 - 12M^2L^2}}{2M}</div>
+          <p>Real solutions need <span class="m">L^2 \ge 12M^2</span>. At <span class="m">L^2 = 12M^2</span> the stable and unstable orbits merge at <span class="m">r = L^2/(2M) = 6M</span>: the innermost stable circular orbit. Without the third term (Newton), a stable orbit exists at <span class="m">r = L^2/M</span> for every <span class="m">L</span>, all the way down.</p>
+        </div></details>
+      </div>
+      <div class="viz">
+        <canvas id="pot" class="wide" aria-label="Interactive graph of the effective potential, Newton versus general relativity"></canvas>
+        <div class="legend"><span><i style="background:var(--amber)"></i>Einstein (Schwarzschild)</span><span><i style="background:var(--blue)"></i>Newton</span><span><i style="background:#fff"></i>energy level</span></div>
+        <div class="controls">
+          <label class="ctl"><span class="row"><span>Angular momentum <span class="m">L</span></span><output id="pot-L-o"></output></span><input type="range" id="pot-L" min="3" max="5.2" step="0.01" value="4.1"></label>
+          <label class="ctl"><span class="row"><span>Energy <span class="m">\varepsilon</span></span><output id="pot-E-o"></output></span><input type="range" id="pot-E" min="-0.06" max="0.15" step="0.001" value="-0.028"></label>
+        </div>
+        <p class="readout" id="pot-out" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <div class="fig flip">
+      <div class="viz">
+        <canvas id="orbit" class="sq" aria-label="Orbit simulation around a black hole"></canvas>
+        <div class="controls">
+          <div class="ctl" style="flex:1 1 100%"><span>Physics</span>
+            <div class="seg" id="ol-mode" role="group" aria-label="Physics"><button aria-pressed="true" data-v="both">Both</button><button aria-pressed="false" data-v="newton">Newton</button><button aria-pressed="false" data-v="gr">Einstein</button></div></div>
+          <label class="ctl"><span class="row"><span>Spin <span class="m">a/M</span></span><output id="ol-a-o"></output></span><input type="range" id="ol-a" min="0" max="0.99" step="0.01" value="0.6"></label>
+          <label class="ctl"><span class="row"><span>Angular momentum <span class="m">L/M</span></span><output id="ol-L-o"></output></span><input type="range" id="ol-L" min="-6" max="6" step="0.05" value="3.9"></label>
+          <label class="ctl"><span class="row"><span>Start radius <span class="m">r/M</span></span><output id="ol-r-o"></output></span><input type="range" id="ol-r" min="4" max="20" step="0.1" value="12"></label>
+          <div class="btns"><button class="btn" id="ol-go">Launch</button><button class="btn ghost" id="ol-drop">Drop straight in</button><button class="btn ghost" id="ol-clear">Clear</button></div>
+        </div>
+        <p class="readout" id="ol-msg" aria-live="polite"></p>
+      </div>
+      <div class="prose">
+        <h3>Orbit lab</h3>
+        <p>Launch particles and compare the two theories. In Einstein mode the black hole can spin; positive angular momentum means orbiting with the spin, negative against it. Click or tap inside the view to launch from that spot.</p>
+        <p>Three things to look for:</p>
+        <ul>
+          <li>Einstein's orbits <b>precess</b>, drawing a rosette, while Newton's ellipse closes on itself.</li>
+          <li>With too little angular momentum (try <span class="m">L = 3.3</span>), Einstein's particle <b>plunges</b>. Newton's never can.</li>
+          <li>With spin, a particle dropped with zero angular momentum is <b>swept around</b> anyway. That is frame dragging.</li>
+        </ul>
+        <p class="small">The Einstein particles follow the exact geodesic equations of the Kerr metric in the equatorial plane, integrated numerically in Boyer–Lindquist coordinates. Dashed rings: ergosphere (orange) and innermost stable orbits (green).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CHAPTER 3 =================== -->
+<section class="chapter" id="kerr" data-a1="#c39bff" data-a2="#ffb35c">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="depth"><span class="m">r = 2M</span><small>Chapter 3: the edge of the ergosphere</small></p>
+      <h2 class="split">Anatomy of a whirlpool</h2>
+      <p class="lede">A spinning black hole is not one boundary but several, nested like the layers of a strange fruit. Scroll to cut through them, from the outside in.</p>
+    </header>
+  </div>
+
+  <div class="scrolly wrap" id="anatomy">
+    <div class="stage"><canvas aria-label="3D cutaway of a spinning black hole: ergosphere, horizons and ring singularity"></canvas></div>
+    <div class="steps">
+      <div class="step"><div class="card">
+        <h3>Four surfaces and a ring</h3>
+        <p>Here the spin is <span class="m">a = 0.9M</span>. The surfaces are drawn the way Kerr's coordinates are usually pictured, as flattened spheroids:</p>
+        <div class="eq">x^2 + y^2 = (r^2 + a^2)\sin^2\theta, \quad z = r\cos\theta</div>
+        <p>The swirling dots are gas held at fixed <span class="m">r</span> and <span class="m">\theta</span>, carried around at the local dragging rate <span class="m">\omega = 2Mar/A</span> (with <span class="m">A = (r^2+a^2)^2 - a^2\Delta\sin^2\theta</span>): the closer in, the faster.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>The ergosphere: no standing still</h3>
+        <p>Far from the hole, a rocket can hover in place. Hovering means moving only through time, along the direction <span class="m">\partial_t</span>, and that is possible only while <span class="m">g_{tt} \lt 0</span>. Where <span class="m">g_{tt}</span> reaches zero, hovering becomes impossible. This is the static limit:</p>
+        <div class="eq">g_{tt} = -\left(1-\frac{2Mr}{\Sigma}\right) = 0 \;\Rightarrow\; r_E = M + \sqrt{M^2 - a^2\cos^2\theta}</div>
+        <p>Between it and the horizon lies the ergosphere (from Greek <i>ergon</i>, work). Everything inside, light included, must rotate with the hole. It touches the horizon at the poles and bulges out to <span class="m">r = 2M</span> at the equator.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>The outer event horizon</h3>
+        <p>A surface of constant <span class="m">r</span> becomes a one-way membrane where its normal turns light-like, which happens where <span class="m">g^{rr} = \Delta/\Sigma = 0</span>:</p>
+        <div class="eq">\Delta = r^2 - 2Mr + a^2 = 0 \;\Rightarrow\; r_{\pm} = M \pm \sqrt{M^2 - a^2}</div>
+        <p>The larger root <span class="m">r_+</span> is the event horizon. Without spin it sits at <span class="m">2M</span>; at the maximum spin <span class="m">a = M</span> it shrinks to <span class="m">M</span>. If <span class="m">a</span> exceeded <span class="m">M</span> there would be no horizon at all, exposing a “naked” singularity, which Roger Penrose's cosmic censorship conjecture says nature forbids.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>The inner horizon</h3>
+        <p>The smaller root <span class="m">r_-</span> is a second horizon. Between <span class="m">r_+</span> and <span class="m">r_-</span>, the coordinate <span class="m">r</span> behaves like time: falling to smaller <span class="m">r</span> is as unavoidable as tomorrow. Below <span class="m">r_-</span>, <span class="m">r</span> becomes an ordinary direction in space again, so you are no longer forced towards the centre.</p>
+        <p>That freedom has a price. The inner horizon is a Cauchy horizon: beyond it, the future is no longer fixed by the past. It is also probably unstable, because radiation falling in after you piles up there with unlimited blueshift (“mass inflation”, Poisson and Israel, 1990).</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>The ring singularity</h3>
+        <p>Spacetime curvature becomes infinite where <span class="m">\Sigma = r^2 + a^2\cos^2\theta = 0</span>, which needs both <span class="m">r = 0</span> and <span class="m">\theta = \pi/2</span>. In the picture's coordinates that is not a point but a ring:</p>
+        <div class="eq">x^2 + y^2 = \src{ring}{a}^2, \qquad z = 0</div>
+        <p>Fly through the middle of the ring and you never touch the singularity. You come out where <span class="m">r \lt 0</span>: a region where gravity repels, and where paths circling close to the ring close up into loops in time (Brandon Carter, 1968).</p>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <div class="prose">
+      <h3 class="rv">How spin reshapes the hole</h3>
+      <p class="rv">Drag the spin from zero to the maximum. The horizon shrinks, the two horizons approach each other, and the innermost stable orbit for gas moving with the spin dives from <span class="m">6M</span> all the way down to <span class="m">M</span>. That is why gas around a fast-spinning hole can shine so brightly: it orbits much deeper in the well before it falls.</p>
+    </div>
+    <div class="panel rv" style="margin-top:3vh">
+      <div class="pair">
+        <canvas id="radii" aria-label="Interactive graph: characteristic radii of a Kerr black hole versus spin"></canvas>
+        <canvas id="xsec" aria-label="Equatorial cross-section of a Kerr black hole for the selected spin"></canvas>
+      </div>
+      <div class="legend"><span><i style="background:#cfe6ff"></i>outer horizon <span class="m">r_+</span></span><span><i style="background:var(--violet)"></i>inner horizon <span class="m">r_-</span></span><span><i style="background:var(--amber)"></i>ergosphere, equator</span><span><i style="background:var(--rose)"></i>photon orbits</span><span><i style="background:var(--mint)"></i>innermost stable orbits</span><span><i style="background:#fff3c8"></i>ring singularity</span></div>
+      <div class="controls">
+        <label class="ctl" style="max-width:520px"><span class="row"><span>Spin <span class="m">a/M</span></span><output id="rad-a-o"></output></span><input type="range" id="rad-a" min="0" max="1" step="0.001" value="0.7"></label>
+      </div>
+      <p class="readout" id="rad-out" aria-live="polite"></p>
+      <details class="proof prose"><summary>The formulas behind the curves</summary><div>
+        <p>Circular orbits in the equatorial plane (Bardeen, Press and Teukolsky, 1972), with <span class="m">\chi = a/M</span>; the upper sign is for orbits with the spin:</p>
+        <div class="eq">r_{isco} = M\left(3 + Z_2 \mp \sqrt{(3-Z_1)(3+Z_1+2Z_2)}\right)</div>
+        <div class="eq">Z_1 = 1 + (1-\chi^2)^{1/3}\left[(1+\chi)^{1/3} + (1-\chi)^{1/3}\right], \quad Z_2 = \sqrt{3\chi^2 + Z_1^2}</div>
+        <div class="eq">r_{ph} = 2M\left\{1 + \cos\left[\frac{2}{3}\arccos(\mp\chi)\right]\right\}</div>
+        <p>Check the limits: for <span class="m">\chi = 0</span>, <span class="m">Z_1 = Z_2 = 3</span> and both give Schwarzschild's <span class="m">6M</span> and <span class="m">3M</span>; for <span class="m">\chi = 1</span>, <span class="m">Z_1 = 1</span>, <span class="m">Z_2 = 2</span> and the orbit with the spin reaches <span class="m">M</span>, the one against it <span class="m">9M</span>.</p>
+      </div></details>
+    </div>
+  </div>
+
+  <div class="wrap block">
+    <div class="prose">
+      <h3 class="rv">Faster than light?</h3>
+      <p class="rv">Could these regions be used to beat light? Start with what relativity forbids. In your own neighbourhood, measured with your own rulers and clocks, nothing ever overtakes a light beam: every local experiment looks like special relativity. What general relativity does allow is for spacetime itself to be shaped so that, judged from far away, things happen that look faster than light. A spinning black hole offers three such loopholes.</p>
+    </div>
+
+    <div class="fig block" style="margin-top:6vh">
+      <div class="viz">
+        <canvas id="wave" class="sq" aria-label="Simulation: flashes of light near a spinning black hole are dragged around"></canvas>
+        <div class="controls"><label class="ctl"><span class="row"><span>Spin <span class="m">a/M</span></span><output id="wave-a-o"></output></span><input type="range" id="wave-a" min="0" max="0.99" step="0.01" value="0.9"></label></div>
+      </div>
+      <div class="prose">
+        <h4>1. Space that flows faster than light can swim</h4>
+        <p>Each ring is the front of a flash of light a moment after it was emitted (the dot marks where). Far away, the flash spreads evenly in all directions. Closer in, the whole front is carried along with the rotation. Inside the ergosphere (orange), it no longer contains its own starting point: even light aimed against the spin is swept forward. Staying still there would mean outrunning light, judged from far away.</p>
+        <details class="proof"><summary>Show the proof</summary><div>
+          <p>Light moving purely around the hole (<span class="m">dr = d\theta = 0</span>) with angular velocity <span class="m">\Omega = d\phi/dt</span> has <span class="m">ds^2 = 0</span>:</p>
+          <div class="eq">g_{tt} + 2g_{t\phi}\,\Omega + g_{\phi\phi}\,\Omega^2 = 0</div>
+          <div class="eq">\Omega_{\pm} = \omega \pm \sqrt{\omega^2 - \frac{g_{tt}}{g_{\phi\phi}}}, \qquad \omega = -\frac{g_{t\phi}}{g_{\phi\phi}}</div>
+          <p>Anything with mass must move with <span class="m">\Omega_- \lt \Omega \lt \Omega_+</span>. Outside the static limit <span class="m">g_{tt} \lt 0</span>, so <span class="m">\Omega_- \lt 0 \lt \Omega_+</span> and standing still is allowed. Inside the ergosphere <span class="m">g_{tt} \gt 0</span>, so the square root is smaller than <span class="m">\omega</span> and both <span class="m">\Omega_{\pm} \gt 0</span>. At the horizon both meet at <span class="m">\Omega_H = a/(2Mr_+)</span>, the rotation rate of the hole itself. The ellipses in the simulation use these exact rates, plus the radial light speed <span class="m">dr/dt = \Delta/\sqrt{A}</span> in the equatorial plane.</p>
+        </div></details>
+      </div>
+    </div>
+
+    <div class="prose block" style="margin-top:8vh">
+      <h4 class="rv">2. Mining the rotation: the Penrose process</h4>
+      <p class="rv">In 1969 Roger Penrose noticed that inside the ergosphere a particle can carry negative energy as measured from far away, because the “time” direction <span class="m">\partial_t</span> points sideways in space there. Throw a rock in and let it split in two. One half falls into the hole with negative energy; the other flies out with more energy than the whole rock brought in. The black hole pays by spinning down.</p>
+      <div class="eq">E_{in} = E_1 + E_2, \quad E_2 \lt 0 \;\Rightarrow\; E_1 \gt E_{in}</div>
+      <details class="proof"><summary>How much can be extracted? (29%)</summary><div>
+        <p>Hawking's area theorem (1971) says the horizon area <span class="m">A = 4\pi(r_+^2 + a^2)</span> never decreases. The mass that can never be removed is the irreducible mass <span class="m">M_{irr} = \sqrt{A/16\pi}</span>:</p>
+        <div class="eq">M_{irr} = \frac{1}{2}\sqrt{r_+^2 + a^2} = \sqrt{\frac{Mr_+}{2}}</div>
+        <p>The second form uses <span class="m">r_+^2 + a^2 = 2Mr_+</span>, which is just <span class="m">\Delta(r_+) = 0</span> rearranged. For a maximally spinning hole <span class="m">r_+ = M</span>, so <span class="m">M_{irr} = M/\sqrt{2}</span>: up to <span class="m">1 - 1/\sqrt{2} \approx 29\%</span> of its mass-energy is stored rotation that could in principle be extracted. A magnetic version of this idea (the Blandford–Znajek process) is thought to power some of the jets launched by spinning black holes.</p>
+      </div></details>
+
+      <h4 class="rv" style="margin-top:2em">3. Through the ring</h4>
+      <p class="rv">The ring singularity is a doorway rather than a wall. The region <span class="m">r \lt 0</span> beyond it contains closed timelike curves: paths that return to their own past. A trip that ends before it begins would outrun light in the most extreme way imaginable. The next chapter shows where these regions sit on the map.</p>
+      <p class="rv note">None of this is a working warp drive. Locally, light still wins every race; the ergosphere only drags you around the hole; and the regions beyond the inner horizon are very likely destroyed by the instability described above. But these are exact consequences of Einstein's equations, which is why physicists take the questions seriously.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CHAPTER 4 =================== -->
+<section class="chapter" id="penrose" data-a1="#7fe3e0" data-a2="#a7b4ff">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="depth"><span class="m">r = r_+</span><small>Chapter 4: crossing the horizon</small></p>
+      <h2 class="split">Mapping infinity</h2>
+      <p class="lede">To see where a black hole leads, we need a map of all of spacetime on one page. We will build it from special relativity, one step at a time.</p>
+    </header>
+  </div>
+
+  <div class="scrolly wrap" id="pmap">
+    <div class="stage"><canvas aria-label="Animated construction of Penrose diagrams for flat space, Schwarzschild and Kerr black holes"></canvas></div>
+    <div class="steps">
+      <div class="step"><div class="card">
+        <h3>Start with flat spacetime</h3>
+        <p>Special relativity draws history as a map, with time up and space across. The interval between two nearby events is</p>
+        <div class="eq">ds^2 = -c^2dt^2 + dx^2</div>
+        <p>Light travels along <span class="m">ds^2 = 0</span>, that is <span class="m">x = \pm ct</span>: with <span class="m">c = 1</span>, lines at exactly 45°. They form the light cone of an event. Since nothing outruns light, every possible history (a worldline) is steeper than 45°.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>Light-cone coordinates</h3>
+        <p>With spherical symmetry only the distance from the centre matters, so we keep the half with <span class="m">r \ge 0</span>. Mixing time and space into <span class="m">u = t - r</span> and <span class="m">v = t + r</span> turns the metric into a product:</p>
+        <div class="eq">ds^2 = -du\,dv + r^2\,d\Omega^2</div>
+        <p>Outgoing light rays are lines of constant <span class="m">u</span>, incoming ones constant <span class="m">v</span>. The grid shows constant <span class="m">t</span> (across) and constant <span class="m">r</span> (up).</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>Squeezing infinity onto a page</h3>
+        <p>Compress each light-cone coordinate with the arctangent, which maps the whole number line into <span class="m">(-\pi/2,\,\pi/2)</span>:</p>
+        <div class="eq">U = \arctan u, \qquad V = \arctan v</div>
+        <p>Infinity lands on the edges of a triangle: <span class="m">i^-</span>, where every worldline starts; <span class="m">i^+</span>, where every worldline ends; <span class="m">i^0</span>, infinitely far away; and the 45° edges <span class="m">\scrI^-</span> and <span class="m">\scrI^+</span>, where light comes from and goes to. Light still moves at 45°.</p>
+        <details class="proof"><summary>Why 45° survives</summary><div>
+          <p>Since <span class="m">du = \sec^2U\,dU</span> and <span class="m">dv = \sec^2V\,dV</span>, with <span class="m">T = V + U</span> and <span class="m">R = V - U</span> (so <span class="m">4\,dU\,dV = dT^2 - dR^2</span>):</p>
+          <div class="eq">ds^2 = \frac{-dT^2 + dR^2}{4\cos^2U\cos^2V} + r^2\,d\Omega^2</div>
+          <p>The prefactor stretches every direction equally, so it cannot change which directions have <span class="m">ds^2 = 0</span>. Light still obeys <span class="m">dR = \pm dT</span>. This “conformal” squeezing keeps cause and effect intact, the central idea of Roger Penrose's diagrams (1963–64).</p>
+        </div></details>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>A black hole in its own coordinates</h3>
+        <div class="eq">ds^2 = -\left(1-\frac{r_s}{r}\right)c^2dt^2 + \frac{dr^2}{1-\frac{r_s}{r}} + r^2\,d\Omega^2</div>
+        <p>Radial light now moves at <span class="m">dr/dt = \pm c\,(1 - r_s/r)</span>, so the light cones close up as <span class="m">r \to r_s</span>, and an infalling flash seems to take forever to arrive. That is a flaw of the coordinates, not of spacetime: the faller's own clock reaches the horizon in finite time. Inside, the cones tip over and point at <span class="m">r = 0</span>. The singularity is not a place you can avoid but a moment in your future.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>Let light draw the grid</h3>
+        <p>Repair the coordinates by building them from light rays (Kruskal and Szekeres, 1960). Use the “tortoise” radius <span class="m">r^*</span>, form <span class="m">u = t - r^*</span>, <span class="m">v = t + r^*</span>, then exponentiate (<span class="m">c = 1</span>):</p>
+        <div class="eq">r^* = r + r_s\ln\left|\frac{r}{r_s} - 1\right|</div>
+        <div class="eq">U = -e^{-u/2r_s}, \qquad V = e^{v/2r_s}</div>
+        <div class="eq">ds^2 = -\frac{4r_s^3}{r}e^{-r/r_s}\,dU\,dV + r^2\,d\Omega^2</div>
+        <p>Nothing blows up at <span class="m">r_s</span> now. In <span class="m">T = (V+U)/2</span>, <span class="m">X = (V-U)/2</span>, light moves at 45°, the horizons are the diagonals, the singularity is the hyperbola <span class="m">T^2 - X^2 = 1</span>, and four regions appear instead of one.</p>
+        <details class="proof"><summary>Show the transformation</summary><div>
+          <p>1. Since <span class="m">dr^*/dr = 1/(1 - r_s/r)</span>, the <span class="m">t,r</span> part of the metric is <span class="m">(1 - r_s/r)(-dt^2 + dr^{*2}) = -(1 - r_s/r)\,du\,dv</span>.</p>
+          <p>2. From the definitions, <span class="m">du = -2r_s\,dU/U</span> and <span class="m">dv = 2r_s\,dV/V</span>, while</p>
+          <div class="eq">UV = -e^{r^*/r_s} = -\left(\frac{r}{r_s} - 1\right)e^{r/r_s}</div>
+          <p>3. Substituting, <span class="m">-(1 - r_s/r)\,du\,dv = (1 - r_s/r)\,4r_s^2\,dU\,dV/(UV)</span>, and the troublesome factor <span class="m">(1 - r_s/r)</span> cancels against the one hidden in <span class="m">UV</span>, leaving the smooth metric above. Lines of constant <span class="m">r</span> are the hyperbolas <span class="m">X^2 - T^2 = (r/r_s - 1)\,e^{r/r_s}</span>.</p>
+        </div></details>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>The map of an eternal black hole</h3>
+        <p>Squeeze Kruskal's coordinates with the arctangent exactly as we did for flat space. The result is the Penrose diagram of the complete Schwarzschild solution:</p>
+        <ul>
+          <li><b>I</b>, our universe; <b>II</b>, the black hole;</li>
+          <li><b>IV</b>, a white hole, its time-reverse, which things can only leave;</li>
+          <li><b>III</b>, a second, complete universe on the other side.</li>
+        </ul>
+        <p>The singularities become horizontal lines (since <span class="m">\arctan U + \arctan V = \pi/2</span> when <span class="m">UV = 1</span>): moments in time, not places.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>The Einstein–Rosen bridge</h3>
+        <p>Follow the glowing slice at <span class="m">T = 0</span>: it runs from universe I through the horizon at its narrowest point into universe III. Space at that instant is a bridge, a wormhole, between two universes (Einstein and Rosen, 1935).</p>
+        <p>It cannot be crossed. Later slices run into the singularities and the throat pinches off (Fuller and Wheeler, 1962). The diagram proves it at a glance: from region I, every path steeper than 45° ends either in I or at the singularity in II. Reaching III would need a path flatter than 45°, faster than light.</p>
+        <p class="small">A black hole formed by a collapsing star does not even have regions III and IV: the star's own interior replaces them. The bridge belongs to the idealised, eternal solution.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>Kerr: the singularity steps aside</h3>
+        <p>Spin changes the map. With two horizons, the black-hole interior ends not at a singularity but at the inner horizon <span class="m">r_-</span>. Beyond it the ring singularity appears as a vertical line: a place, which you can steer around. Pass through the ring and you enter <span class="m">r \lt 0</span>. Keep going up and the pattern repeats forever (Brandon Carter, 1966).</p>
+        <div class="eq">\frac{dr^*}{dr} = \frac{r^2 + a^2}{\Delta}, \qquad \kappa_{\pm} = \frac{r_+ - r_-}{2(r_{\pm}^2 + a^2)}</div>
+        <p class="small">The Kerr tortoise coordinate and the surface gravities <span class="m">\kappa_{\pm}</span> of the two horizons. They play the role that <span class="m">1/(2r_s)</span> played for Schwarzschild when building Kruskal-like coordinates around each horizon.</p>
+      </div></div>
+      <div class="step"><div class="card">
+        <h3>A door to another universe?</h3>
+        <p>Follow the worldline. It never tilts past 45°, so an ordinary rocket could fly it: in through <span class="m">r_+</span>, down through <span class="m">r_-</span>, around the ring singularity, up and out through a white hole, and into a completely new universe.</p>
+        <p>In the exact Kerr solution, a spinning black hole is a wormhole to somewhere else. Whether nature allows the trip is the subject of the last chapter.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== CHAPTER 5 =================== -->
+<section class="chapter" id="throat" data-a1="#ff8fc7" data-a2="#ffb35c">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="depth"><span class="m">r = 0</span><small>Chapter 5: the throat</small></p>
+      <h2 class="split">Through the throat</h2>
+      <p class="lede">The mathematics allows bridges between universes. Physics asks what it would take to keep one open.</p>
+    </header>
+
+    <div class="fig">
+      <div class="prose">
+        <h3>The shape of a bridge</h3>
+        <p>Take Schwarzschild space at a single instant and keep only the equatorial plane. Its geometry is <span class="m">dl^2 = dr^2/(1 - r_s/r) + r^2\,d\phi^2</span>. Drawn as a surface in ordinary 3D space, it becomes a funnel whose two sheets meet at a throat of radius <span class="m">r_s</span>: Flamm's paraboloid (Ludwig Flamm, 1916).</p>
+        <div class="eq" id="eq-flamm">z(r) = \pm 2\sqrt{\src{throat}{r_s}\,(r - r_s)}</div>
+        <details class="proof"><summary>Show the derivation</summary><div>
+          <p>A surface of revolution <span class="m">z(r)</span> in flat space has <span class="m">dl^2 = (1 + z'^2)\,dr^2 + r^2\,d\phi^2</span>. Match the radial parts:</p>
+          <div class="eq">1 + z'^2 = \frac{1}{1 - r_s/r} \;\Rightarrow\; z'^2 = \frac{r_s}{r - r_s}</div>
+          <p>Integrate from the throat, where <span class="m">z(r_s) = 0</span>: <span class="m">z = \int_{r_s}^{r} \sqrt{r_s/(x - r_s)}\,dx = 2\sqrt{r_s(r - r_s)}</span>. The minus sign gives the other sheet.</p>
+        </div></details>
+        <p>Press play to watch the Einstein–Rosen bridge evolve in Kruskal time <span class="m">T</span>. On the slice <span class="m">X = 0</span>, the throat radius obeys</p>
+        <div class="eq">\left(\frac{r}{r_s} - 1\right)e^{r/r_s} = -T^2</div>
+        <p>At <span class="m">T = 0</span> the throat is <span class="m">r_s</span> wide. As <span class="m">|T| \to 1</span> the right side approaches <span class="m">-1</span>, which forces <span class="m">r \to 0</span>: the bridge snaps before even light can cross it. Switch to “traversable” to see what an open wormhole would look like.</p>
+        <p class="small">The throat size is computed exactly; the overall shape of the moving bridge is schematic.</p>
+      </div>
+      <div class="viz">
+        <canvas id="worm" class="sq" aria-label="3D wormhole explorer; drag sideways to rotate"></canvas>
+        <div class="controls">
+          <div class="seg" id="wh-mode" role="group" aria-label="Wormhole type"><button aria-pressed="true" data-v="er">Einstein–Rosen</button><button aria-pressed="false" data-v="tr">Traversable</button></div>
+          <button class="btn ghost" id="wh-play">Pause</button>
+          <label class="ctl" style="flex-basis:100%"><span class="row"><span id="wh-lbl">Kruskal time <span class="m">T</span></span><output id="wh-o"></output></span><input type="range" id="wh-s" min="-1.2" max="1.4" step="0.005" value="-0.6"></label>
+        </div>
+        <p class="readout" id="wh-out" aria-live="polite"></p>
+        <p class="cap">Drag sideways on the picture to turn it.</p>
+      </div>
+    </div>
+
+    <div class="prose block">
+      <h3 class="rv">What it takes to keep a wormhole open</h3>
+      <p class="rv">In 1988 Michael Morris and Kip Thorne turned the question around: what would a wormhole need in order to be crossable? They wrote down the most general static, spherical wormhole:</p>
+      <div class="eq">ds^2 = -e^{2\Phi(r)}c^2dt^2 + \frac{dr^2}{1 - b(r)/r} + r^2\,d\Omega^2</div>
+      <p>The shape function <span class="m">b(r)</span> sets the geometry; the throat is where <span class="m">b(r_0) = r_0</span>. For the tunnel to flare open on both sides, <span class="m">b'(r_0) \lt 1</span>. Einstein's equations then make a demand on whatever fills the throat (here <span class="m">G = c = 1</span> and constant <span class="m">\Phi</span>):</p>
+      <div class="eq">\rho + p_r = \frac{b'(r_0) - 1}{8\pi r_0^2} \lt 0</div>
+      <p>Energy density plus radial pressure must be negative. The throat has to be held open by “exotic” matter that violates the null energy condition, which every ordinary form of matter obeys.</p>
+      <details class="proof"><summary>Show where this comes from</summary><div>
+        <p>For constant <span class="m">\Phi</span>, Morris and Thorne's field equations give the density and radial pressure as</p>
+        <div class="eq">\rho = \frac{b'}{8\pi r^2}, \qquad p_r = -\frac{b}{8\pi r^3}</div>
+        <p>Adding them and evaluating at the throat, where <span class="m">b = r_0</span>, gives <span class="m">(b'(r_0) - 1)/(8\pi r_0^2)</span>, which flaring out (<span class="m">b' \lt 1</span>) makes negative. The “traversable” mode in the explorer uses <span class="m">b = r_0^2/r</span> (the Ellis wormhole), whose embedding is <span class="m">z = \pm r_0\,\mathrm{arccosh}(r/r_0)</span>.</p>
+      </div></details>
+      <p class="rv">Quantum physics does allow small negative energy densities: between two close metal plates, the Casimir effect pushes the vacuum energy below zero. Whether enough could ever be gathered in the right shape is unknown, and Larry Ford and Thomas Roman's “quantum inequalities” suggest the amounts are tiny and short-lived. In 2016, Ping Gao, Daniel Jafferis and Aron Wall showed that a quantum link between the two mouths can make a wormhole briefly traversable, but never faster than sending a signal the ordinary way.</p>
+
+      <h3 class="rv" style="margin-top:2em">Wormholes and time machines</h3>
+      <p class="rv">A traversable wormhole would also be a time machine (Morris, Thorne and Yurtsever, 1988). Keep one mouth at home and fly the other around at nearly the speed of light: time dilation makes the travelling mouth age less. Step in at one mouth and you leave the other at its time, which can lie in your past. Stephen Hawking's chronology protection conjecture (1992) proposes that quantum effects always destroy such a machine as it forms.</p>
+      <p class="rv">Some theorists even suspect wormholes are woven into quantum mechanics itself. Juan Maldacena and Leonard Susskind's 2013 conjecture “ER = EPR” proposes that Einstein–Rosen bridges and quantum entanglement (described by Einstein, Podolsky and Rosen in the same year, 1935) are two faces of one phenomenon.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =================== EPILOGUE =================== -->
+<section class="chapter" id="verdict" data-a1="#ffd9a8" data-a2="#7fb8ff">
+  <div class="wrap">
+    <header class="ch-head">
+      <p class="depth"><span class="m">r \lt 0\;?</span><small>Epilogue</small></p>
+      <h2 class="split">What we know, and what the maths allows</h2>
+    </header>
+    <div class="verdict">
+      <div class="k1 rv"><h4>Observed</h4><ul>
+        <li>Black holes exist. Stars orbit an invisible object of about four million solar masses at the Milky Way's centre (Nobel Prize, 2020).</li>
+        <li>LIGO heard two black holes merge in 2015; the Event Horizon Telescope imaged the shadows of M87* (2019) and Sagittarius A* (2022).</li>
+        <li>They spin: spins are measured from X-ray light and from gravitational waves.</li></ul></div>
+      <div class="k2 rv"><h4>Exact, but probably not real</h4><ul>
+        <li>White holes, the second universe and Kerr's endless chain of universes belong to idealised, eternal solutions.</li>
+        <li>Real black holes form by collapse, which removes the white hole and the “other side”.</li>
+        <li>The inner horizon of a spinning black hole is expected to be unstable, closing the door to the ring.</li></ul></div>
+      <div class="k3 rv"><h4>Speculative</h4><ul>
+        <li>Traversable wormholes need exotic matter in amounts nobody knows how to obtain.</li>
+        <li>Quantum gravity will change the story near singularities, in ways nobody can yet calculate.</li>
+        <li>Faster-than-light travel remains forbidden by every known law of physics.</li></ul></div>
+    </div>
+    <div class="prose block" style="margin-top:8vh">
+      <p class="rv" style="font-size:clamp(19px,1.6vw,23px);line-height:1.55;color:#e6e9f8">So, are black holes doors to other universes? In Einstein's equations, a spinning black hole literally is one. In our universe, it is more likely a one-way trip to a region where those equations stop being trustworthy. The map is real mathematics. Whether the territory matches it is one of the most interesting open questions in physics.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p class="end">Thanks for falling in.</p>
+  <h3>Further reading and sources</h3>
+  <ul class="refs">
+    <li>K. Schwarzschild (1916), <i>Sitzungsber. Preuss. Akad. Wiss.</i>, 189.</li>
+    <li>L. Flamm (1916), <i>Physikalische Zeitschrift</i> 17, 448.</li>
+    <li>A. Einstein &amp; N. Rosen (1935), <i>Phys. Rev.</i> 48, 73.</li>
+    <li>J. R. Oppenheimer &amp; H. Snyder (1939), <i>Phys. Rev.</i> 56, 455.</li>
+    <li>M. D. Kruskal (1960), <i>Phys. Rev.</i> 119, 1743; G. Szekeres (1960), <i>Publ. Math. Debrecen</i> 7, 285.</li>
+    <li>R. W. Fuller &amp; J. A. Wheeler (1962), <i>Phys. Rev.</i> 128, 919.</li>
+    <li>R. Penrose (1963), <i>Phys. Rev. Lett.</i> 10, 66; (1969), <i>Riv. Nuovo Cimento</i> 1, 252.</li>
+    <li>R. P. Kerr (1963), <i>Phys. Rev. Lett.</i> 11, 237.</li>
+    <li>B. Carter (1966), <i>Phys. Rev.</i> 141, 1242; (1968), <i>Phys. Rev.</i> 174, 1559.</li>
+    <li>R. H. Boyer &amp; R. W. Lindquist (1967), <i>J. Math. Phys.</i> 8, 265.</li>
+    <li>S. W. Hawking (1971), <i>Phys. Rev. Lett.</i> 26, 1344; (1992), <i>Phys. Rev. D</i> 46, 603.</li>
+    <li>J. M. Bardeen, W. H. Press &amp; S. A. Teukolsky (1972), <i>Astrophys. J.</i> 178, 347.</li>
+    <li>M. S. Morris &amp; K. S. Thorne (1988), <i>Am. J. Phys.</i> 56, 395.</li>
+    <li>M. S. Morris, K. S. Thorne &amp; U. Yurtsever (1988), <i>Phys. Rev. Lett.</i> 61, 1446.</li>
+    <li>E. Poisson &amp; W. Israel (1990), <i>Phys. Rev. D</i> 41, 1796.</li>
+    <li>J. Maldacena &amp; L. Susskind (2013), <i>Fortschr. Phys.</i> 61, 781.</li>
+    <li>P. Gao, D. L. Jafferis &amp; A. C. Wall (2017), <i>JHEP</i> 12, 151.</li>
+    <li>LIGO &amp; Virgo Collaborations (2016), <i>Phys. Rev. Lett.</i> 116, 061102.</li>
+    <li>Event Horizon Telescope (2019), <i>ApJL</i> 875, L1; (2022), <i>ApJL</i> 930, L12.</li>
+    <li>C. Misner, K. Thorne &amp; J. Wheeler, <i>Gravitation</i> (1973); S. Carroll, <i>Spacetime and Geometry</i> (2004).</li>
+  </ul>
+</footer>
+<noscript><p style="position:fixed;bottom:0;left:0;right:0;padding:12px;background:#1a1020;color:#fff;text-align:center">The animations and simulations on this page need JavaScript.</p></noscript>
+<script>
+'use strict';
+/* ================= core helpers ================= */
+const Q=(s,r=document)=>r.querySelector(s), QA=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a,b)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
+const sm=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const TAU=Math.PI*2, PI=Math.PI;
+let _seed=1234567;
+const rand=()=>{_seed=(_seed*16807)%2147483647;return (_seed-1)/2147483646;};
+const reseed=s=>{_seed=s>>>0||1;};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse=matchMedia('(pointer: coarse)').matches;
+const narrow=()=>innerWidth<900;
+const hex2rgb=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};
+const rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const FONT_UI="600 12.5px Manrope, system-ui, sans-serif";
+const FONT_MATH="italic 16px 'STIX Two Text', 'Cambria Math', serif";
+function label(ctx,txt,x,y,o={}){
+  ctx.save();
+  ctx.font=o.font||FONT_UI; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.base||'middle';
+  ctx.globalAlpha=(o.alpha==null?1:o.alpha);
+  if(o.shadow!==false){ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=6;}
+  ctx.fillStyle=o.color||'rgba(230,235,250,.9)';
+  ctx.fillText(txt,x,y);
+  ctx.restore();
+}
+function glowDot(ctx,x,y,r,col,a=1){
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,rgba(col,a)); g.addColorStop(.35,rgba(col,a*.35)); g.addColorStop(1,rgba(col,0));
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+}
+
+/* ================= engine ================= */
+const Scroll={y:-1,vh:0,p:0,changed:true,
+  update(){const y=window.scrollY||0;
+    this.changed=(y!==this.y||this.vh!==innerHeight); this.y=y; this.vh=innerHeight;
+    const max=document.documentElement.scrollHeight-innerHeight; this.p=max>0?clamp(y/max,0,1):0;}
+};
+const Engine={comps:[],t:0,last:0,
+  add(c){this.comps.push(c);},
+  loop(now){const E=Engine; let dt=(now-E.last)/1000; if(!(dt>0)||dt>0.1) dt=1/60; E.last=now; E.t+=dt;
+    Scroll.update();
+    for(const c of E.comps){ if(c.dead) continue; if(c.always||c.visible){ try{c.frame(dt,E.t);}catch(err){console.error(err); c.dead=true;} } }
+    requestAnimationFrame(E.loop);},
+  start(){requestAnimationFrame(t=>{Engine.last=t;Engine.loop(t);});}
+};
+const visIO=new IntersectionObserver(es=>{for(const e of es){const c=e.target.__comp; if(c) c.visible=e.isIntersecting;}},{rootMargin:'60px 0px'});
+const RO=new ResizeObserver(es=>{for(const e of es){const c=e.target.__comp; if(c&&c.resize) c.resize();}});
+
+class Canvas2D{
+  constructor(cv,maxDpr=2){
+    this.cv=cv; this.ctx=cv.getContext('2d'); this.maxDpr=coarse?Math.min(maxDpr,2):maxDpr;
+    this.visible=false; this.w=1; this.h=1; cv.__comp=this;
+    this.resize(); visIO.observe(cv); RO.observe(cv); Engine.add(this);
+  }
+  resize(){const r=this.cv.getBoundingClientRect(); if(r.width<2||r.height<2) return;
+    const d=Math.min(window.devicePixelRatio||1,this.maxDpr);
+    this.w=r.width; this.h=r.height; this.dpr=d;
+    this.cv.width=Math.round(r.width*d); this.cv.height=Math.round(r.height*d);
+    this.ctx.setTransform(d,0,0,d,0,0); if(this.onResize) this.onResize();}
+  vp(x,y){const r=this.cv.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return null;
+    return {x:r.left+x*r.width/this.w, y:r.top+y*r.height/this.h};}
+}
+
+/* continuous step position of a scrollytelling section */
+function stepTracker(section){
+  const steps=QA('.step',section);
+  return ()=>{
+    const vc=innerHeight*0.55;
+    const cs=steps.map(s=>{const r=s.getBoundingClientRect(); return r.top+r.height/2;});
+    let s=0;
+    if(vc<=cs[0]) s=0; else if(vc>=cs[cs.length-1]) s=cs.length-1;
+    else for(let i=0;i<cs.length-1;i++){ if(vc>=cs[i]&&vc<=cs[i+1]){ s=i+(vc-cs[i])/(cs[i+1]-cs[i]); break; } }
+    const a=Math.round(s); steps.forEach((el,i)=>{ const on=i===a; if(el._on!==on){el._on=on; el.classList.toggle('active',on);} });
+    return s;
+  };
+}
+
+/* ---------- theme: colour grading follows the chapter on screen ---------- */
+const Theme={always:true,
+  init(){this.secs=QA('[data-a1]').map(el=>({el,a1:hex2rgb(el.dataset.a1),a2:hex2rgb(el.dataset.a2)}));
+    this.c1=[255,179,92]; this.c2=[127,184,255]; this.s1=''; this.s2='';
+    this.links=QA('#gauge a'); this.bar=Q('#bar'); Engine.add(this);},
+  frame(dt){
+    const vc=innerHeight*.5; let best=null,bd=1e9;
+    for(const s of this.secs){const r=s.el.getBoundingClientRect();
+      if(r.top<=vc&&r.bottom>=vc){best=s;break;}
+      const d=Math.min(Math.abs(r.top-vc),Math.abs(r.bottom-vc)); if(d<bd){bd=d;best=s;}}
+    if(!best) return;
+    const k=1-Math.exp(-dt*2.2);
+    for(let i=0;i<3;i++){this.c1[i]+=(best.a1[i]-this.c1[i])*k; this.c2[i]+=(best.a2[i]-this.c2[i])*k;}
+    const s1=this.c1.map(Math.round).join(','), s2=this.c2.map(Math.round).join(',');
+    const root=document.documentElement.style;
+    if(s1!==this.s1){root.setProperty('--a1rgb',s1);this.s1=s1;}
+    if(s2!==this.s2){root.setProperty('--a2rgb',s2);this.s2=s2;}
+    if(Scroll.changed){ this.bar.style.transform=`scaleX(${Scroll.p})`;
+      let id=best.el.id; if(id==='intro') id='hero';
+      for(const a of this.links){ const on=a.dataset.sec===id; if(a._on!==on){a._on=on;a.classList.toggle('on',on);
+        if(on&&id!=='hero'){a.classList.add('peek'); clearTimeout(a._pk); a._pk=setTimeout(()=>a.classList.remove('peek'),2600);} else if(!on) a.classList.remove('peek');} } }
+  }
+};
+
+/* ================= starfield + nebulae background ================= */
+function makeGlowSprite(){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,245,230,.5)');gr.addColorStop(1,'rgba(255,240,220,0)');
+  g.fillStyle=gr;g.fillRect(0,0,32,32);return c;}
+function makeNebula(sd,pal){
+  const N=coarse?320:440; const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d');
+  reseed(sd); g.globalCompositeOperation='lighter';
+  let x=N*.5,y=N*.5,ang=rand()*TAU; const pts=[];
+  for(let i=0;i<110;i++){ang+=(rand()-.5)*.85; x+=Math.cos(ang)*N*.017; y+=Math.sin(ang)*N*.017;
+    if(Math.hypot(x-N/2,y-N/2)>N*.3){ang+=PI*.6;} pts.push([x,y]);}
+  for(let i=0;i<pts.length;i++){const [px,py]=pts[i]; const col=pal[((i/14)|0)%pal.length];
+    for(let k=0;k<2;k++){const r=N*(.04+rand()*.16), ox=px+(rand()-.5)*N*.12, oy=py+(rand()-.5)*N*.12;
+      const gr=g.createRadialGradient(ox,oy,0,ox,oy,r); gr.addColorStop(0,rgba(col,.075)); gr.addColorStop(1,rgba(col,0));
+      g.fillStyle=gr; g.fillRect(ox-r,oy-r,2*r,2*r);}}
+  g.globalCompositeOperation='destination-out';
+  for(let i=0;i<46;i++){const p=pts[(rand()*pts.length)|0]; const r=N*(.02+rand()*.06), ox=p[0]+(rand()-.5)*N*.1, oy=p[1]+(rand()-.5)*N*.1;
+    const gr=g.createRadialGradient(ox,oy,0,ox,oy,r); gr.addColorStop(0,'rgba(0,0,0,.38)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(ox-r,oy-r,2*r,2*r);}
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<14;i++){const p=pts[(rand()*pts.length)|0]; const r=N*(.008+rand()*.02);
+    const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],r); gr.addColorStop(0,'rgba(255,246,232,.42)'); gr.addColorStop(1,'rgba(255,246,232,0)'); g.fillStyle=gr; g.fillRect(p[0]-r,p[1]-r,2*r,2*r);}
+  g.globalCompositeOperation='destination-in';
+  const m=g.createRadialGradient(N/2,N/2,N*.18,N/2,N/2,N*.5); m.addColorStop(0,'rgba(0,0,0,1)'); m.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=m; g.fillRect(0,0,N,N);
+  return c;
+}
+const Sky={always:true,
+  init(){this.cv=Q('#sky'); this.ctx=this.cv.getContext('2d'); this.glow=makeGlowSprite();
+    this.nebA=makeNebula(11,[[70,50,170],[120,80,220],[60,120,230],[150,190,255]]);
+    this.nebB=makeNebula(23,[[255,110,60],[230,60,110],[255,170,90],[130,45,150]]);
+    this.resize(); addEventListener('resize',()=>this.resize()); this.acc=1; Engine.add(this);},
+  resize(){const d=Math.min(window.devicePixelRatio||1,1.5); this.w=innerWidth; this.h=innerHeight;
+    this.cv.width=Math.round(this.w*d); this.cv.height=Math.round(this.h*d); this.ctx.setTransform(d,0,0,d,0,0);
+    this.S=Math.hypot(this.w,this.h)*1.05; this.build(); this.dirty=true;},
+  build(){reseed(99); const n=Math.round(clamp(this.w*this.h/2400,220,680)); this.stars=[];
+    for(let i=0;i<n;i++){const L=rand(); const layer=L<.62?0:L<.9?1:2; const m=Math.pow(rand(),3); const tc=rand();
+      const col=tc<.16?'170,200,255':tc<.74?'236,239,255':tc<.92?'255,231,192':'255,192,150';
+      this.stars.push({x:rand(),y:rand(),layer,size:.6+layer*.35+m*1.5,b:.22+m*.78,ph:rand()*TAU,f:.4+rand()*1.7,col:`rgb(${col})`,glow:m>.5});}},
+  frame(dt,t){this.acc+=dt; if(!Scroll.changed&&!this.dirty&&this.acc<1/24) return; this.acc=0; this.dirty=false; this.draw(t);},
+  neb(img,x,y,size,a,rot){ if(a<.01) return; const {ctx,w,h}=this; if(x+size/2<0||x-size/2>w||y+size/2<0||y-size/2>h) return;
+    ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(rot); ctx.drawImage(img,-size/2,-size/2,size,size); ctx.restore();},
+  draw(t){const {ctx,w,h,S}=this; ctx.clearRect(0,0,w,h); const p=Scroll.p, y=Scroll.y; const big=Math.max(w,h);
+    ctx.globalCompositeOperation='lighter';
+    this.neb(this.nebA, w*(.74+.04*Math.sin(t*.02)), h*(.30-p*1.55), big*1.15, .62*(1-sm(p,.42,.6)), .4+t*.004+p*.6);
+    this.neb(this.nebB, w*(.24+.03*Math.cos(t*.017)), h*(1.95-p*1.85), big*1.25, .55*sm(p,.33,.52), -.3-t*.003-p*.5);
+    const rot=p*.45+(reduced?0:.015*Math.sin(t*.05)), cs=Math.cos(rot), sn=Math.sin(rot), zoom=1+.12*Math.sin(p*PI);
+    const sp=[.012,.035,.075], cx=w/2, cy=h/2;
+    for(const s of this.stars){
+      const wy=((s.y*S-y*sp[s.layer])%S+S)%S-S/2, wx=(s.x-.5)*S;
+      const X=(wx*cs-wy*sn)*zoom+cx, Y=(wx*sn+wy*cs)*zoom+cy;
+      if(X<-6||X>w+6||Y<-6||Y>h+6) continue;
+      const a=s.b*(reduced?1:.68+.32*Math.sin(t*s.f+s.ph));
+      if(s.glow){ctx.globalAlpha=a*.75; const z=s.size*4.5; ctx.drawImage(this.glow,X-z,Y-z,2*z,2*z);}
+      ctx.globalAlpha=Math.min(1,a+.1); ctx.fillStyle=s.col; const z=s.size; ctx.fillRect(X-z/2,Y-z/2,z,z);}
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';}
+};
+
+/* ================= hero: ray-traced Schwarzschild black hole with accretion disk ================= */
+const HERO_FRAG=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes; uniform float uTime; uniform vec2 uLook; uniform float uFl;
+#define STEPS __STEPS__
+#define RIN 3.0
+#define ROUT 12.0
+float hash(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+vec3 bb(float t){vec3 c=mix(vec3(.45,.06,.02),vec3(1.,.38,.07),smoothstep(.15,.65,t));
+ c=mix(c,vec3(1.,.82,.55),smoothstep(.65,1.1,t)); c=mix(c,vec3(.74,.86,1.),smoothstep(1.2,1.8,t)); return c;}
+float starL(vec3 d,float sc,float th){vec3 p=d*sc;vec3 id=floor(p);float h=hash(id);if(h<th)return 0.;
+ vec3 o=vec3(hash(id+3.1),hash(id+7.7),hash(id+1.3))-.5;float r=length(fract(p)-.5-o*.5);
+ return smoothstep(.09,0.,r)*(.4+.6*(h-th)/(1.-th));}
+vec3 sky(vec3 d){float n=fbm(d*2.3+vec3(4.,1.,2.));float m=fbm(d*5.-vec3(2.,6.,1.));
+ vec3 c=vec3(.16,.08,.32)*pow(n,2.6)*1.3+vec3(.04,.10,.26)*pow(m,3.)*1.4;
+ c+=vec3(1.,.95,.9)*starL(d,70.,.975)*1.4+vec3(.8,.88,1.)*starL(d,160.,.962)*.7; return c;}
+vec4 disk(vec3 q,float rr,vec3 v){
+ float phi=atan(q.z,q.x);
+ float P=9.; float t1=fract(uTime/P), t2=fract(uTime/P+.5); float w1=1.-abs(2.*t1-1.);
+ float om=5.2*pow(rr,-1.5);
+ float a1=phi-om*t1*P, a2=phi-om*t2*P;
+ float n1=fbm(vec3(1.7*cos(a1),1.7*sin(a1),rr*1.6));
+ float n2=fbm(vec3(1.7*cos(a2)+5.2,1.7*sin(a2)+1.3,rr*1.6));
+ float n=mix(n2,n1,w1);
+ float fine=noise(vec3(4.*cos(a1),4.*sin(a1),rr*7.))*w1+noise(vec3(4.*cos(a2)+2.,4.*sin(a2),rr*7.))*(1.-w1);
+ float dens=clamp(pow(n*1.25,2.2)*(.7+.6*fine),0.,1.4);
+ float edge=smoothstep(RIN,RIN+.5,rr)*(1.-smoothstep(ROUT-5.,ROUT,rr));
+ float x=rr/RIN; float T=pow(x,-.75)*pow(max(1.-inversesqrt(x),0.),.25)/.488;
+ vec3 vd=normalize(vec3(-q.z,0.,q.x)); float beta=min(sqrt(.5/(rr-1.)),.7); float gam=1./sqrt(1.-beta*beta);
+ vec3 nph=-normalize(v); float dop=1./(gam*(1.-beta*dot(vd,nph))); float g=dop*sqrt(1.-1./rr);
+ float I=T*T*pow(g,3.)*1.9;
+ vec3 col=bb(T*g*1.05)*I*(.35+1.25*dens);
+ return vec4(col,clamp(dens*edge*1.1,0.,.97));}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y; uv.y-=.06;
+ float el=radians(7.5)+radians(2.5)*sin(uTime*.2094)+uLook.y*.03;
+ float az=.22*sin(uTime*.1047)+uLook.x*.12;
+ vec3 ro=26.*vec3(sin(az)*cos(el),sin(el),-cos(az)*cos(el));
+ vec3 fw=normalize(-ro); vec3 rt=normalize(cross(vec3(0.,1.,0.),fw)); vec3 up=cross(fw,rt);
+ float roll=.13; vec2 ruv=vec2(cos(roll)*uv.x-sin(roll)*uv.y,sin(roll)*uv.x+cos(roll)*uv.y);
+ vec3 v=normalize(fw*uFl+ruv.x*rt+ruv.y*up);
+ vec3 p=ro; vec3 h=cross(p,v); float h2=dot(h,h);
+ vec3 col=vec3(0.); float al=0.; float rmin=1e3; float hole=0.;
+ for(int i=0;i<STEPS;i++){
+  float r=length(p); rmin=min(rmin,r);
+  float dt=clamp(.08*r,.02,1.6);
+  v+=-1.5*h2*p/(r*r*r*r*r)*dt;
+  vec3 pn=p+v*dt;
+  if(p.y*pn.y<0.){vec3 q=mix(p,pn,p.y/(p.y-pn.y)); float rr=length(q.xz);
+   if(rr>RIN&&rr<ROUT){vec4 dc=disk(q,rr,v); col+=(1.-al)*dc.rgb*dc.a; al+=(1.-al)*dc.a;}}
+  p=pn;
+  if(dot(p,p)<1.){hole=1.;break;}
+  if(r>60.||al>.985)break;
+ }
+ vec3 bg=hole>.5?vec3(0.):sky(normalize(v));
+ col+=(1.-al)*bg;
+ col+=vec3(1.,.62,.32)*.018/max(rmin-1.25,.02)*(1.-al)*(1.-hole);
+ col=1.-exp(-col*1.25); col=pow(col,vec3(.92));
+ gl_FragColor=vec4(col*(1.-.3*dot(uv,uv)),1.);
+}`;
+
+const Hero={
+  init(){this.el=Q('#hero'); this.cv=Q('#hero-gl'); this.text=Q('.hero-text'); this.cue=Q('.cue');
+    this.el.__comp=this; visIO.observe(this.el); this.visible=true;
+    let gl=null; try{gl=this.cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'})||this.cv.getContext('experimental-webgl');}catch(e){}
+    const small=coarse||innerWidth<760;
+    if(!gl||!this.build(gl,small?100:170)){this.cv.style.display='none'; this.el.classList.add('nogl'); this.gl=null;}
+    this.scale=small?.5:.72; this.ft=0; this.fn=0; this.look=[0,0]; this.lookT=[0,0];
+    addEventListener('pointermove',e=>{if(e.pointerType==='mouse') this.lookT=[e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1];},{passive:true});
+    if(this.gl){this.resize(); addEventListener('resize',()=>this.resize());}
+    Engine.add(this);},
+  build(gl,steps){
+    const sh=(type,src)=>{const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s)); return null;} return s;};
+    const v=sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+    const f=sh(gl.FRAGMENT_SHADER,HERO_FRAG.replace('__STEPS__',String(steps)));
+    if(!v||!f) return false;
+    const pr=gl.createProgram(); gl.attachShader(pr,v); gl.attachShader(pr,f); gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return false;
+    gl.useProgram(pr); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    this.u={res:gl.getUniformLocation(pr,'uRes'),time:gl.getUniformLocation(pr,'uTime'),look:gl.getUniformLocation(pr,'uLook'),fl:gl.getUniformLocation(pr,'uFl')};
+    this.gl=gl; return true;},
+  resize(){if(!this.gl) return; const r=this.cv.getBoundingClientRect(); const d=Math.min(window.devicePixelRatio||1,1.5)*this.scale;
+    this.cv.width=Math.max(2,Math.round(r.width*d)); this.cv.height=Math.max(2,Math.round(r.height*d)); this.gl.viewport(0,0,this.cv.width,this.cv.height);},
+  frame(dt,t){
+    const p=clamp(Scroll.y/innerHeight,0,1);
+    if(Scroll.changed){ this.cv.style.transform=`scale(${1+p*.4}) translateY(${p*6}%)`; this.cv.style.opacity=String(1-p*.85);
+      this.text.style.transform=`translateY(${-p*90}px)`; this.text.style.opacity=String(clamp(1-p*1.6,0,1)); this.cue.style.opacity=String(clamp(1-p*3,0,1)); }
+    if(!this.gl||p>=1) return;
+    for(let i=0;i<2;i++) this.look[i]+=(this.lookT[i]-this.look[i])*(1-Math.exp(-dt*2));
+    const gl=this.gl, W=this.cv.width, H=this.cv.height, asp=W/H;
+    gl.uniform2f(this.u.res,W,H); gl.uniform1f(this.u.time,reduced?12.0:t); gl.uniform2f(this.u.look,this.look[0],this.look[1]);
+    gl.uniform1f(this.u.fl,1.8*clamp(asp/1.2,.5,1)); gl.drawArrays(gl.TRIANGLES,0,3);
+    this.ft+=dt; this.fn++;
+    if(this.fn>=40){const avg=this.ft/this.fn; this.ft=0; this.fn=0;
+      if(avg>.036&&this.scale>.34){this.scale*=.82; this.resize();}}
+  }
+};
+
+/* split the title into animated letters (loop-animated colour wave) */
+function splitTitle(){const h=Q('#title'); const txt=h.textContent; h.textContent='';
+  [...txt].forEach((c,i)=>{const s=document.createElement('span'); s.className='ch'; s.textContent=c; s.setAttribute('aria-hidden','true');
+    s.style.setProperty('--i',i); s.style.setProperty('--r',((i%2?1:-1)*(6+((i*37)%9))).toString()); h.appendChild(s);});}
+
+/* ================= tiny TeX-subset renderer ================= */
+const TeX=(()=>{
+  const SYM={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',theta:'θ',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω',ell:'ℓ',
+    Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Sigma:'Σ',Phi:'Φ',Omega:'Ω',Psi:'Ψ',
+    pm:'±',mp:'∓',to:'→',infty:'∞',partial:'∂',cdot:'·',approx:'≈',le:'≤',ge:'≥',ne:'≠',times:'×',lt:'<',gt:'>',sim:'∼',propto:'∝',equiv:'≡',
+    Rightarrow:'⇒',scrI:'ℐ',odot:'⊙',dots:'…',ldots:'…',int:'∫',nabla:'∇',hbar:'ħ',in:'∈',prime:'′'};
+  const LOWER=new Set('alpha beta gamma delta epsilon varepsilon theta kappa lambda mu nu pi rho sigma tau phi varphi chi psi omega ell'.split(' '));
+  const FN=new Set(['sin','cos','tan','ln','exp','arctan','arccos','cosh','sinh','tanh','arccosh','max','min','lim','sec']);
+  const BIN=new Set(['=','+','−','<','>','±','∓','→','≈','≤','≥','≠','×','∼','∝','≡','⇒','·','∈']);
+  const esc=c=>c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c;
+  const g=(c,cls)=>`<span class="gl ${cls}">${esc(c)}</span>`;
+  function parse(src){
+    let i=0;
+    const ws=()=>{while(i<src.length&&/\s/.test(src[i])) i++;};
+    function raw(){ws(); if(src[i]!=='{') return src[i++]||''; i++; let d=1,s=''; while(i<src.length){const c=src[i++]; if(c==='{')d++; else if(c==='}'){if(--d===0)break;} s+=c;} return s;}
+    function group(){ws(); if(src[i]==='{'){i++; const o=seq(true); i++; return o;} return atom();}
+    function seq(inGroup){let out=''; while(i<src.length){ if(src[i]==='}'){ if(inGroup) break; i++; continue; } const st=i; out+=item(); if(i===st) i++; } return out;}
+    function item(){ws(); if(i>=src.length||src[i]==='}') return '';
+      let base=atom(), sup=null, sub=null;
+      for(;;){ws(); if(src[i]==='^'){i++; sup=group();} else if(src[i]==='_'){i++; sub=group();} else break;}
+      if(sup!==null&&sub!==null) return base+`<span class="ss"><span>${sup}</span><span>${sub}</span></span>`;
+      if(sup!==null) return base+`<sup>${sup}</sup>`;
+      if(sub!==null) return base+`<sub>${sub}</sub>`;
+      return base;}
+    function atom(){ws(); const c=src[i];
+      if(c===undefined) return '';
+      if(c==='{'){i++; const o=seq(true); i++; return o;}
+      if(c==='\\'){i++; let name=''; while(i<src.length&&/[a-zA-Z]/.test(src[i])) name+=src[i++];
+        if(!name){const ch=src[i++]; if(ch===',') return '<span class="sp1"></span>'; if(ch===';') return '<span class="sp2"></span>'; if(ch==='!') return ''; if(ch==='|') return g('‖','u'); return g(ch,'u');}
+        return cmd(name);}
+      i++;
+      if(/[a-zA-Z]/.test(c)) return g(c,'v');
+      if(/[0-9.]/.test(c)) return g(c,'n');
+      if(c==='-') return g('−','op bo');
+      if(c==="'") return g('′','u');
+      if(c===',') return g(',','op cm');
+      if(BIN.has(c)) return g(c,'op bo');
+      return g(c,'op');}
+    function cmd(name){
+      switch(name){
+        case 'frac':{const a=group(),b=group(); return `<span class="frac"><span class="fn">${a}</span><span class="fd">${b}</span></span>`;}
+        case 'sqrt':{const a=group(); return `<span class="sqrt"><span class="gl op rs">√</span><span class="rad">${a}</span></span>`;}
+        case 'text':{const s=raw(); return [...s].map(ch=>ch===' '?'<span class="sp2"></span>':g(ch,'tx')).join('');}
+        case 'mathrm':{const s=raw(); return [...s].map(ch=>g(ch,'n')).join('');}
+        case 'src':{const nm=raw(); const inner=group(); return `<span class="gl v fly" data-src="${nm}">${inner.replace(/class="gl /g,'class="fg ')}</span>`;}
+        case 'hl':{const a=group(); return `<span class="hl">${a}</span>`;}
+        case 'hlb':{const a=group(); return `<span class="hlb">${a}</span>`;}
+        case 'quad': return '<span class="sp3"></span>';
+        case 'qquad': return '<span class="sp3"></span><span class="sp3"></span>';
+        case 'left': case 'right': {ws(); let ch=src[i++]; if(ch==='.') return ''; if(ch==='\\') ch=src[i++]||''; return g(ch,'op big');}
+        case 'Big': case 'big': return '';
+        default:
+          if(FN.has(name)) return [...name].map((ch,k)=>g(ch,'n'+(k===name.length-1?' fe':''))).join('');
+          if(SYM[name]){const ch=SYM[name]; return g(ch, LOWER.has(name)?'v':BIN.has(ch)?'op bo':'u');}
+          return g(name,'v');
+      }}
+    return seq(false);
+  }
+  return {parse};
+})();
+
+function renderMath(){
+  for(const el of QA('.m,.eq')){ try{ el.innerHTML=TeX.parse(el.textContent.trim()); }catch(e){ console.warn('tex',e); } if(el.classList.contains('m')) el.classList.add('ok'); }
+}
+/* shrink long display equations to fit; scroll if still too wide */
+function fitEqs(){
+  for(const el of QA('.eq')){
+    el.style.fontSize=''; el.classList.remove('scroll');
+    const avail=el.clientWidth; if(!avail) continue;
+    let need=el.scrollWidth; if(need<=avail+1) continue;
+    const fs=parseFloat(getComputedStyle(el).fontSize); const nf=Math.max(13,fs*avail/need*0.98);
+    el.style.fontSize=nf+'px'; if(el.scrollWidth>el.clientWidth+1) el.classList.add('scroll');
+  }
+}
+
+/* ================= reveal + fly-in of symbols ================= */
+const Fly={sources:{},emit:{},
+  init(){
+    this.io=new IntersectionObserver(es=>{for(const e of es){ if(e.isIntersecting){ this.io.unobserve(e.target); this.play(e.target);} }},{threshold:.6,rootMargin:'0px 0px -6% 0px'});
+    for(const el of QA('.eq')) this.io.observe(el);
+  },
+  play(el){
+    el.classList.add('on'); if(reduced) return;
+    const gls=QA('.gl',el); let k=0;
+    const flies=gls.filter(g=>g.classList.contains('fly'));
+    const hasFly=flies.some(g=>this.sources[g.dataset.src]&&this.sources[g.dataset.src]());
+    for(const gl of gls){
+      if(gl.classList.contains('fly')&&hasFly) continue;
+      const d=k++*26+(hasFly?120:0);
+      const dx=(Math.random()-.5)*36, dy=26+Math.random()*44, rot=(Math.random()-.5)*50;
+      gl.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.35)`,opacity:0},
+                  {transform:`translate(${dx*.1}px,${-dy*.12}px) rotate(${-rot*.08}deg) scale(1.06)`,opacity:1,offset:.62},
+                  {transform:'none',opacity:1}],
+        {duration:980,delay:d,easing:'cubic-bezier(.3,.7,.3,1)',fill:'backwards'});
+    }
+    if(hasFly) flies.forEach((gl,j)=>this.flyIn(gl,j));
+  },
+  flyIn(gl,j){
+    const name=gl.dataset.src, src=this.sources[name]&&this.sources[name]();
+    if(!src){ gl.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:800,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'}); return; }
+    if(this.emit[name]) this.emit[name]();
+    gl.style.opacity='0';
+    const charge=700+j*380;
+    setTimeout(()=>{
+      const s2=this.sources[name]&&this.sources[name]()||src;
+      const r=gl.getBoundingClientRect(); const cs=getComputedStyle(gl);
+      const f=document.createElement('span'); f.className='flyer'; f.innerHTML=gl.innerHTML;
+      f.style.fontSize=cs.fontSize; f.style.lineHeight='1'; document.body.appendChild(f);
+      const fr=f.getBoundingClientRect(); const tx=r.left+r.width/2-fr.width/2, ty=r.top+r.height/2-fr.height/2;
+      const sx=s2.x-fr.width/2-tx, sy=s2.y-fr.height/2-ty;
+      const cx=sx*.5+(sx>0?-1:1)*Math.min(140,Math.abs(sy)*.35+40), cy=sy*.5-Math.min(160,Math.abs(sx)*.25+70);
+      const frames=[]; const N=22;
+      for(let n=0;n<=N;n++){const t=n/N, u=1-t;
+        const x=u*u*sx+2*u*t*cx, y=u*u*sy+2*u*t*cy; const sc=lerp(3.2,1,Math.pow(t,.7));
+        frames.push({transform:`translate(${tx+x}px,${ty+y}px) scale(${sc}) rotate(${(1-t)*-38}deg)`,opacity:t<.08?t/.08:1,offset:t});}
+      const a=f.animate(frames,{duration:1700,easing:'cubic-bezier(.42,.02,.26,1)',fill:'forwards'});
+      a.onfinish=()=>{ gl.style.opacity=''; f.remove();
+        gl.animate([{textShadow:'0 0 0 rgba(255,210,150,0)',transform:'scale(1.35)'},{textShadow:'0 0 26px rgba(255,210,150,1)',transform:'scale(1.12)',offset:.3},{textShadow:'0 0 14px rgba(255,190,120,.55)',transform:'none'}],{duration:1100,easing:'ease-out'}); };
+    },charge);
+  }
+};
+
+/* split chapter headings into letters that jump into place */
+function splitHeadings(){
+  for(const h of QA('h2.split')){
+    const words=h.textContent.trim().split(/\s+/); h.textContent=''; h.setAttribute('aria-label',words.join(' ')); let n=0;
+    words.forEach((w,wi)=>{const ws=document.createElement('span'); ws.className='w'; ws.setAttribute('aria-hidden','true');
+      for(const c of w){const s=document.createElement('span'); s.className='ch'; s.textContent=c; s.style.setProperty('--i',n); s.style.setProperty('--r',(((n*53)%17)-8).toString()); n++; ws.appendChild(s);}
+      h.appendChild(ws); if(wi<words.length-1) h.appendChild(document.createTextNode(' '));});
+  }
+  const io=new IntersectionObserver(es=>{for(const e of es) if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}},{threshold:.4});
+  QA('h2.split,.rv').forEach(el=>io.observe(el));
+}
+
+/* ================= Chapter 1: from star to black hole (scroll-driven) ================= */
+class Collapse extends Canvas2D{
+  constructor(section){
+    super(Q('.stage canvas',section),2);
+    this.track=stepTracker(section); this.s=0; this.flash=0; this.photon={x:0,y:0}; this.cx=0; this.cy=0;
+    reseed(7);
+    this.parts=Array.from({length:coarse?120:190},()=>({a:rand()*TAU,v:.45+rand()*1.0,sz:.6+rand()*1.8,c:rand()}));
+    this.gran=Array.from({length:28},()=>({a:rand()*TAU,r:Math.sqrt(rand())*.85,ph:rand()*TAU,sz:.1+rand()*.17}));
+    this.rays=Array.from({length:12},(_,k)=>({a:k/12*TAU+.13,ph:k*.37}));
+    Fly.sources.core=()=>this.s>3.4?this.vp(this.cx,this.cy):null;
+    Fly.sources.light=()=>this.s>3.4?this.vp(this.photon.x,this.photon.y):null;
+    Fly.emit.core=()=>{this.flash=1;};
+  }
+  frame(dt,t){
+    const m=narrow(); this.cx=this.w/2; this.cy=m?this.h*.3:this.h*.5;
+    this.R=m?Math.min(this.w*.3,this.h*.19):Math.min(this.w*.72,this.h)*.3;
+    const tgt=this.track(); this.s+=(tgt-this.s)*(1-Math.exp(-dt*(reduced?20:2.6)));
+    this.flash*=Math.exp(-dt*1.5); this.draw(t);
+  }
+  shellPath(ctx,cx,cy,r,a0,a1){ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a0,a1); ctx.closePath();}
+  draw(t){
+    const {ctx,w,h,cx,cy,R,s}=this; ctx.clearRect(0,0,w,h);
+    const giant=sm(s,.25,1.0), cut=sm(s,.85,1.45)*(1-sm(s,2.05,2.3)), collapse=sm(s,1.85,2.25);
+    const pStar=1-sm(s,2.15,2.4), boom=clamp((s-2.22)/.9,0,1), fork=sm(s,2.85,3.2)*(1-sm(s,3.55,3.85)), bh=sm(s,3.45,3.95);
+    const Rs=R*(1+.22*giant)*(1-.1*collapse);
+    ctx.globalCompositeOperation='source-over';
+    /* ---- the star ---- */
+    if(pStar>.01){
+      ctx.save(); ctx.globalAlpha=pStar;
+      const halo=ctx.createRadialGradient(cx,cy,Rs*.7,cx,cy,Rs*2.1);
+      halo.addColorStop(0,`rgba(255,${(150-60*giant)|0},60,.32)`); halo.addColorStop(1,'rgba(255,90,40,0)');
+      ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,Rs*2.1,0,TAU); ctx.fill();
+      const body=ctx.createRadialGradient(cx-Rs*.18,cy-Rs*.2,Rs*.05,cx,cy,Rs);
+      body.addColorStop(0,'#fff6e0'); body.addColorStop(.35,giant>.5?'#ffc070':'#ffd88a');
+      body.addColorStop(.78,`rgb(255,${(140-55*giant)|0},${(50-20*giant)|0})`); body.addColorStop(1,`rgb(${(200-30*giant)|0},${(60-25*giant)|0},20)`);
+      ctx.fillStyle=body; ctx.beginPath(); ctx.arc(cx,cy,Rs,0,TAU); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,Rs,0,TAU); ctx.clip(); ctx.globalCompositeOperation='lighter';
+      for(const g of this.gran){const a=g.a+t*.025, rr=g.r*Rs, x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr, z=g.sz*Rs*(.8+.25*Math.sin(t*.9+g.ph));
+        const gg=ctx.createRadialGradient(x,y,0,x,y,z); gg.addColorStop(0,'rgba(255,240,200,.16)'); gg.addColorStop(1,'rgba(255,240,200,0)'); ctx.fillStyle=gg; ctx.fillRect(x-z,y-z,2*z,2*z);}
+      ctx.globalCompositeOperation='source-over';
+      const limb=ctx.createRadialGradient(cx,cy,Rs*.55,cx,cy,Rs); limb.addColorStop(0,'rgba(0,0,0,0)'); limb.addColorStop(1,'rgba(40,0,0,.45)');
+      ctx.fillStyle=limb; ctx.fillRect(cx-Rs,cy-Rs,2*Rs,2*Rs); ctx.restore();
+      /* onion cutaway */
+      if(cut>.01){
+        const span=cut*1.75, a0=-2.15, a1=a0+span;
+        const fe=(.09+.06*sm(s,1.2,1.85))*(1-collapse);
+        const shells=[['H',1,'#ff6a3d'],['He',.74,'#ff9b42'],['C',.55,'#ffd060'],['O',.4,'#a8e07a'],['Si',.27,'#5fd3c6'],['Fe',fe,'#a9b6d6']];
+        shells.forEach(([n,f,c],k)=>{const rr=Rs*(k===5?f:f*(1-.22*collapse)); this.shellPath(ctx,cx,cy,rr,a0,a1); ctx.fillStyle=c; ctx.fill();
+          ctx.strokeStyle='rgba(20,8,0,.35)'; ctx.lineWidth=1; ctx.stroke();});
+        ctx.save(); ctx.globalAlpha=pStar*sm(cut,.5,1);
+        shells.forEach(([n,f],k)=>{const rIn=k<5?shells[k+1][1]:0, rr=Rs*(k===5?f*.5:(f+rIn)/2*(1-.22*collapse)), am=a0+span*.5;
+          if(k===5&&fe<.03) return; label(ctx,n,cx+Math.cos(am)*rr,cy+Math.sin(am)*rr,{align:'center',color:'#1a0c02',font:"700 12px Manrope, sans-serif",shadow:false});});
+        ctx.restore();
+      }
+      /* gravity vs pressure arrows */
+      const ar=(1-sm(s,.55,.95));
+      if(ar>.01){ctx.globalAlpha=pStar*ar; const pl=reduced?0:Math.sin(t*1.6)*.06;
+        for(let k=0;k<8;k++){const a=k/8*TAU+.2; const ux=Math.cos(a), uy=Math.sin(a);
+          this.arrow(ctx,cx+ux*Rs*(1.55+pl),cy+uy*Rs*(1.55+pl),cx+ux*Rs*1.12,cy+uy*Rs*1.12,'#ff7f8f');
+          this.arrow(ctx,cx+ux*Rs*.45,cy+uy*Rs*.45,cx+ux*Rs*(.82-pl),cy+uy*Rs*(.82-pl),'#9fd0ff');}
+        label(ctx,'gravity',cx+Rs*1.6,cy-Rs*1.25,{color:'#ff9aa6',alpha:pStar*ar});
+        label(ctx,'pressure',cx,cy+Rs*.28,{color:'#cfe6ff',align:'center',alpha:pStar*ar});}
+      ctx.restore();
+    }
+    /* ---- core bounce flash ---- */
+    const fl=Math.exp(-Math.pow((s-2.27)/.07,2));
+    if(fl>.01){ctx.save(); ctx.globalCompositeOperation='lighter'; glowDot(ctx,cx,cy,R*3.2*fl+5,[255,245,225],fl*.95); ctx.restore();}
+    /* ---- supernova debris ---- */
+    const debrisA=(1-sm(s,2.75,3.1));
+    if(boom>0&&debrisA>.01){ctx.save(); ctx.globalCompositeOperation='lighter';
+      const e=1-Math.pow(1-boom,2.4);
+      const ring=R*(.3+e*2.3); ctx.strokeStyle=`rgba(255,200,150,${(1-boom)*.7*debrisA})`; ctx.lineWidth=2+6*(1-boom);
+      ctx.beginPath(); ctx.arc(cx,cy,ring,0,TAU); ctx.stroke();
+      for(const p of this.parts){const d=R*(.25+e*p.v*3.2), x=cx+Math.cos(p.a+e*.15)*d, y=cy+Math.sin(p.a+e*.15)*d;
+        const col=p.c<.45?[255,150,80]:p.c<.75?[255,90,130]:[150,190,255];
+        ctx.fillStyle=rgba(col,(.85-.5*boom)*debrisA); ctx.beginPath(); ctx.arc(x,y,p.sz*(1+boom),0,TAU); ctx.fill();}
+      ctx.restore();}
+    /* ---- proto-neutron star in the middle ---- */
+    const pns=sm(s,2.25,2.4)*(1-bh);
+    if(pns>.01){ctx.save(); ctx.globalCompositeOperation='lighter'; glowDot(ctx,cx,cy,R*.22,[200,225,255],pns*.9); ctx.restore();}
+    /* ---- three possible remains ---- */
+    if(fork>.01){ctx.save(); ctx.globalAlpha=fork; const sp=Math.min(R*1.15,this.w*.3), yy=cy+R*(narrow()?.05:.1);
+      const items=[['white dwarf','< 1.4 M☉',[235,240,255]],['neutron star','≈ 1.4–3 M☉',[160,200,255]],['black hole','> ≈ 3 M☉',null]];
+      items.forEach(([nm,ms,col],k)=>{const x=cx+(k-1)*sp, y=yy+Math.sin(t*1.2+k)*2;
+        if(col){glowDot(ctx,x,y,k===0?20:13,col,1); if(k===1){ctx.strokeStyle='rgba(170,210,255,.55)'; ctx.lineWidth=1.5; const b=t*2.2; ctx.beginPath(); ctx.moveTo(x-Math.cos(b)*30,y-Math.sin(b)*30); ctx.lineTo(x+Math.cos(b)*30,y+Math.sin(b)*30); ctx.stroke();}}
+        else{ ctx.strokeStyle=`rgba(255,180,100,${.6+.4*Math.sin(t*2)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,15,0,TAU); ctx.stroke(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(x,y,13,0,TAU); ctx.fill();
+          ctx.strokeStyle='rgba(255,180,100,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(x,y,24+4*Math.sin(t*2),0,TAU); ctx.stroke(); }
+        label(ctx,nm,x,y+40,{align:'center',color:k===2?'#ffd2a0':'#e6ebff'});
+        label(ctx,ms,x,y+58,{align:'center',color:'rgba(200,210,240,.7)',font:"500 12px Manrope, sans-serif"});});
+      ctx.restore();}
+    /* ---- birth of the horizon ---- */
+    if(bh>.01){
+      const rh=R*.52, form=clamp((s-3.45)/.5,0,1), rc=rh*(1.9-1.9*sm(form,0,1));
+      ctx.save(); ctx.globalAlpha=bh;
+      ctx.globalCompositeOperation='lighter';
+      const halo=ctx.createRadialGradient(cx,cy,rh*.9,cx,cy,rh*3.4); halo.addColorStop(0,'rgba(255,170,90,.32)'); halo.addColorStop(.35,'rgba(255,120,60,.12)'); halo.addColorStop(1,'rgba(255,100,40,0)');
+      ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,rh*3.4,0,TAU); ctx.fill();
+      /* light rays from the shrinking surface */
+      const fall=clamp((1.55*rh-rc)/(.55*rh),0,1.7);
+      for(const r of this.rays){
+        const ph=((t*.45+r.ph)%1); const L=rh*2.4;
+        ctx.strokeStyle=`rgba(255,235,200,${.55*(1-sm(form,.85,1))})`; ctx.lineWidth=1.3; ctx.beginPath();
+        let lx=0,ly=0;
+        for(let u=0;u<=ph;u+=.04){const rr=Math.max(rc,rc+L*u*(1-fall*u*.9)), aa=r.a+fall*u*.9;
+          lx=cx+Math.cos(aa)*rr; ly=cy+Math.sin(aa)*rr; if(u===0) ctx.moveTo(lx,ly); else ctx.lineTo(lx,ly);}
+        ctx.stroke(); glowDot(ctx,lx,ly,4,[255,240,210],.9*(1-sm(form,.85,1)));
+      }
+      ctx.globalCompositeOperation='source-over';
+      if(rc>.5){const core=ctx.createRadialGradient(cx,cy,0,cx,cy,rc); core.addColorStop(0,'#eaf2ff'); core.addColorStop(1,'#7fa6e8'); ctx.fillStyle=core; ctx.beginPath(); ctx.arc(cx,cy,rc,0,TAU); ctx.fill();}
+      const hz=sm(form,.45,.85);
+      ctx.fillStyle=`rgba(0,0,0,${hz})`; ctx.beginPath(); ctx.arc(cx,cy,rh,0,TAU); ctx.fill();
+      ctx.setLineDash([5,6]); ctx.strokeStyle=`rgba(255,215,170,${.75*(1-hz*.5)})`; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(cx,cy,rh,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      /* photon sphere glow and an orbiting photon */
+      ctx.globalCompositeOperation='lighter';
+      ctx.strokeStyle=`rgba(255,190,120,${.35*hz})`; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(cx,cy,rh*1.5,0,TAU); ctx.stroke();
+      ctx.strokeStyle=`rgba(255,230,200,${.6*hz})`; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(cx,cy,rh*1.5,0,TAU); ctx.stroke();
+      const pa=t*.9; this.photon.x=cx+Math.cos(pa)*rh*1.5; this.photon.y=cy+Math.sin(pa)*rh*1.5;
+      glowDot(ctx,this.photon.x,this.photon.y,11,[255,245,220],hz);
+      if(this.flash>.01) glowDot(ctx,cx,cy,rh*2.4*(1.4-this.flash),[255,200,140],this.flash*.6);
+      ctx.restore();
+      label(ctx,'event horizon, r = rₛ',cx,cy+rh*1.5+20,{align:'center',color:'#ffd8ae',alpha:hz*bh});
+      label(ctx,'photon sphere, 1.5 rₛ',cx,cy-rh*1.5-14,{align:'center',color:'rgba(230,220,255,.75)',alpha:hz*bh});
+    }
+  }
+  arrow(ctx,x0,y0,x1,y1,col){ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    const a=Math.atan2(y1-y0,x1-x0); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-Math.cos(a-.45)*8,y1-Math.sin(a-.45)*8); ctx.lineTo(x1-Math.cos(a+.45)*8,y1-Math.sin(a+.45)*8); ctx.closePath(); ctx.fill();}
+}
+
+/* ================= Schwarzschild radius calculator ================= */
+function initCalc(){
+  const sl=Q('#calc-m'), om=Q('#calc-mass'), orr=Q('#calc-r'), oc=Q('#calc-cmp'); if(!sl) return;
+  const MSUN=1.98892e30, KM_PER_MSUN=2.9532;
+  const refs=[[8.4e-16,'a proton'],[1e-10,'an atom'],[1e-6,'a bacterium'],[1e-3,'a grain of sand'],[0.008,'a marble'],[1,'a beach ball'],[100,'a football pitch'],[3000,'a small town'],[3e4,'a city'],[6.371e6,'the Earth'],[6.96e8,'the Sun'],[1.496e11,'Earth’s orbit'],[4.5e12,'Neptune’s orbit'],[1.8e13,'the edge of the Solar System']];
+  const sci=(x,d=2)=>{if(x===0) return '0'; const e=Math.floor(Math.log10(Math.abs(x))); const m=x/Math.pow(10,e); if(e>=-2&&e<=4) return x.toPrecision(3).replace(/\.?0+$/,''); return `${m.toFixed(d)} × 10${sup(e)}`;};
+  const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||(c==='-'?'⁻':c)).join('');
+  const fmtLen=m=>{if(m<1e-6) return sci(m*1e9)+' nm'; if(m<1e-3) return sci(m*1e6)+' μm'; if(m<1) return sci(m*1e3)+' mm'; if(m<1000) return sci(m)+' m'; if(m<1e9) return sci(m/1000)+' km'; return sci(m/1.496e11)+' AU';};
+  const fmtMass=l=>{const ms=Math.pow(10,l); const kg=ms*MSUN; return `${sci(ms)} M☉  (${sci(kg)} kg)`;};
+  let cur=+sl.value, tgt=cur, raf=0;
+  const show=l=>{const rs=KM_PER_MSUN*1000*Math.pow(10,l); om.textContent=fmtMass(l); orr.textContent=fmtLen(rs);
+    let best=refs[0]; for(const r of refs){ if(Math.abs(Math.log10(rs/r[0]))<Math.abs(Math.log10(rs/best[0]))) best=r; }
+    const ratio=rs/best[0]; const word=ratio>3?`about ${Math.round(ratio)} times the size of`:ratio<1/3?`about 1/${Math.round(1/ratio)} of the size of`:'roughly the size of';
+    oc.textContent=`That is ${word} ${best[1]}. Density needed: ${sci(3*Math.pow(10,l)*MSUN/(4*PI*rs*rs*rs))} kg/m³.`;};
+  const anim=()=>{cur+=(tgt-cur)*.12; if(Math.abs(tgt-cur)<.002) cur=tgt; sl.value=cur; show(cur); if(cur!==tgt) raf=requestAnimationFrame(anim); else raf=0;};
+  sl.addEventListener('input',()=>{tgt=cur=+sl.value; show(cur);});
+  QA('.presets .btn').forEach(b=>b.addEventListener('click',()=>{tgt=+b.dataset.m; if(reduced){cur=tgt;} if(!raf) raf=requestAnimationFrame(anim);}));
+  show(cur);
+}
+
+/* ================= Kerr helper formulas (G = c = M = 1) ================= */
+const Kerr={
+  rp:a=>1+Math.sqrt(Math.max(0,1-a*a)), rm:a=>1-Math.sqrt(Math.max(0,1-a*a)),
+  ph:(a,pro)=>2*(1+Math.cos(2/3*Math.acos(clamp(pro?-a:a,-1,1)))),
+  isco:(a,pro)=>{const z1=1+Math.cbrt(1-a*a)*(Math.cbrt(1+a)+Math.cbrt(1-a)); const z2=Math.sqrt(3*a*a+z1*z1);
+    return 3+z2+(pro?-1:1)*Math.sqrt(Math.max(0,(3-z1)*(3+z1+2*z2)));},
+  omegaEq:(r,a)=>2*a/(r*r*r+a*a*r+2*a*a),
+  omega:(r,th,a)=>{const D=r*r-2*r+a*a, s2=Math.sin(th)**2; const A=(r*r+a*a)**2-a*a*D*s2; return 2*a*r/A;},
+  /* energy of a particle momentarily at rest radially at r with angular momentum L (equatorial) */
+  E0:(r,a,L)=>{const A=r*r+a*a, D=r*r-2*r+a*a; if(D<=0) return null;
+    const al=A*A-D*a*a, be=-2*a*L*(A-D), ga=a*a*L*L-D*(r*r+L*L); const disc=be*be-4*al*ga; if(disc<0) return null;
+    const E=(-be+Math.sqrt(disc))/(2*al); if(E*A-a*L<=0) return null; return E;},
+  rhs:(r,a,E,L)=>{const P=E*(r*r+a*a)-a*L, D=r*r-2*r+a*a, K=r*r+(L-a*E)*(L-a*E);
+    return [ (4*E*r*P-(2*r-2)*K-2*r*D)/2, -(a*E-L)+a*P/D ];}
+};
+
+/* ================= twin canvases: Schwarzschild vs Kerr ================= */
+class Twin extends Canvas2D{
+  constructor(cv,a){super(cv,2); this.a=a; this.rH=a?Kerr.rp(a):2; this.glow=0; this.tip={x:0,y:0};
+    reseed(a?51:17); this.ps=[]; for(let i=0;i<(coarse?80:120);i++) this.ps.push(this.spawn(true));
+    if(a){Fly.sources.kerr=()=>this.tip.x?this.vp(this.tip.x,this.tip.y):this.vp(this.w*.8,this.h*.3); Fly.emit.kerr=()=>{this.glow=1;};}}
+  spawn(init){return {r:init?this.rH*1.15+rand()*(6.6-this.rH*1.15):6.4+rand()*.6, ph:rand()*TAU, hist:[]};}
+  frame(dt,t){const {ctx,w,h}=this, cx=w/2, cy=h/2, S=Math.min(w,h)/(2*7.1), a=this.a, rH=this.rH;
+    ctx.clearRect(0,0,w,h);
+    ctx.lineWidth=1; for(let r=3;r<=7;r++){ctx.strokeStyle='rgba(150,170,255,.07)'; ctx.beginPath(); ctx.arc(cx,cy,r*S,0,TAU); ctx.stroke();}
+    if(a){const gr=ctx.createRadialGradient(cx,cy,rH*S,cx,cy,2*S); gr.addColorStop(0,'rgba(255,150,60,.22)'); gr.addColorStop(1,'rgba(255,150,60,.03)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(cx,cy,2*S,0,TAU); ctx.arc(cx,cy,rH*S,0,TAU,true); ctx.fill();
+      ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(255,179,92,.7)'; ctx.beginPath(); ctx.arc(cx,cy,2*S,0,TAU); ctx.stroke(); ctx.setLineDash([]);}
+    ctx.globalCompositeOperation='lighter';
+    const sp=reduced?.3:1;
+    for(const p of this.ps){
+      const v=.62*Math.sqrt(2/p.r)*Math.pow(Math.max(0,1-rH/p.r),.75)+.004; p.r-=v*dt*1.5*sp;
+      if(a) p.ph+=Kerr.omegaEq(p.r,a)*dt*2.4*sp;
+      p.hist.push(p.r,p.ph); if(p.hist.length>20) p.hist.splice(0,2);
+      if(p.hist.length>=4){ctx.beginPath(); for(let k=0;k<p.hist.length;k+=2){const x=cx+Math.cos(p.hist[k+1])*p.hist[k]*S, y=cy+Math.sin(p.hist[k+1])*p.hist[k]*S; k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+        const warm=a&&p.r<2; ctx.strokeStyle=warm?'rgba(255,195,125,.95)':'rgba(190,215,255,.85)'; ctx.lineWidth=1.7; ctx.stroke();}
+      if(p.r<rH*1.015) Object.assign(p,this.spawn(false));
+    }
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,rH*S,0,TAU); ctx.fill();
+    ctx.strokeStyle=a?'rgba(200,225,255,.75)':'rgba(255,205,150,.75)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,rH*S,0,TAU); ctx.stroke();
+    if(a){ this.glow*=Math.exp(-dt*.8);
+      const R=3.25*S, a0=(reduced?0:t*.7), a1=a0+1.6;
+      ctx.strokeStyle=`rgba(255,205,140,${.55+.45*this.glow})`; ctx.lineWidth=2+3*this.glow; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(cx,cy,R,a0,a1); ctx.stroke(); ctx.lineCap='butt';
+      const tx=cx+Math.cos(a1)*R, ty=cy+Math.sin(a1)*R, dx=-Math.sin(a1), dy=Math.cos(a1);
+      ctx.fillStyle=ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(tx+dx*10,ty+dy*10); ctx.lineTo(tx-dx*2+Math.cos(a1)*7,ty-dy*2+Math.sin(a1)*7); ctx.lineTo(tx-dx*2-Math.cos(a1)*7,ty-dy*2-Math.sin(a1)*7); ctx.closePath(); ctx.fill();
+      this.tip.x=tx+dx*6; this.tip.y=ty+dy*6;
+      if(this.glow>.02){ctx.globalCompositeOperation='lighter'; glowDot(ctx,this.tip.x,this.tip.y,10+34*this.glow,[255,210,150],this.glow); ctx.globalCompositeOperation='source-over';}
+      label(ctx,'spin',cx+Math.cos(a0+.8)*(R+16),cy+Math.sin(a0+.8)*(R+16),{align:'center',color:'#ffd9ad',font:"600 12px Manrope, sans-serif"});
+    }
+  }
+}
+
+/* ================= effective potential: Newton vs Einstein ================= */
+class Potential extends Canvas2D{
+  constructor(cv){super(cv,2); this.L=4.1; this.E=-.028;
+    const sL=Q('#pot-L'), sE=Q('#pot-E'), oL=Q('#pot-L-o'), oE=Q('#pot-E-o'); this.out=Q('#pot-out');
+    const upd=()=>{this.L=+sL.value; this.E=+sE.value; oL.textContent=this.L.toFixed(2)+' M'; oE.textContent=this.E.toFixed(3); this.describe();};
+    sL.addEventListener('input',upd); sE.addEventListener('input',upd); upd(); this.sE=sE;
+    cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse') return; this.drag=true; this.setE(e);});
+    addEventListener('pointermove',e=>{if(this.drag) this.setE(e);}); addEventListener('pointerup',()=>{this.drag=false;});}
+  VG(r){const L2=this.L*this.L; return -1/r+L2/(2*r*r)-L2/(r*r*r);}
+  VN(r){const L2=this.L*this.L; return -1/r+L2/(2*r*r);}
+  geom(){this.ml=44; this.mr=12; this.mt=12; this.mb=32; this.x0=2; this.x1=30; this.y0=-.075; this.y1=.16;}
+  X(r){return this.ml+(r-this.x0)/(this.x1-this.x0)*(this.w-this.ml-this.mr);}
+  Y(v){return this.mt+(this.y1-v)/(this.y1-this.y0)*(this.h-this.mt-this.mb);}
+  setE(e){this.geom(); const r=this.cv.getBoundingClientRect(); const y=(e.clientY-r.top)*this.h/r.height;
+    const v=this.y1-(y-this.mt)/(this.h-this.mt-this.mb)*(this.y1-this.y0); this.sE.value=clamp(v,-.06,.15).toFixed(3); this.sE.dispatchEvent(new Event('input'));}
+  extrema(){const L2=this.L*this.L; if(L2<12) return null; const q=Math.sqrt(L2*L2-12*L2); return {ru:(L2-q)/2, rs:(L2+q)/2};}
+  intervals(V){const out=[]; let inside=false, st=0, prev=null; const N=700;
+    for(let i=0;i<=N;i++){const r=this.x0+(this.x1-this.x0)*i/N; const ok=V.call(this,r)<=this.E;
+      if(ok&&!inside){inside=true; st=r;} if(!ok&&inside){inside=false; out.push([st,r]);} }
+    if(inside) out.push([st,this.x1]); return out;}
+  describe(){const ex=this.extrema(), E=this.E; let g='', n='';
+    if(!ex) g='No barrier at all (L² < 12M²): whatever comes in, plunges in.';
+    else{const Vu=this.VG(ex.ru), Vs=this.VG(ex.rs);
+      if(E>=Vu) g='The energy tops the barrier: the particle plunges into the black hole.';
+      else if(E<Vs) g='Below the bottom of the well (move ε up).';
+      else if(E<0) g=`Bound orbit swinging between two radii. Its rosette precesses. Stable circular orbit at r = ${ex.rs.toFixed(1)}M.`;
+      else g='Swings past and escapes, unless it starts inside the barrier.';}
+    const Vn=this.VN(this.L*this.L);
+    if(E<Vn) n='not allowed (below the well).'; else if(E<0) n='a closed ellipse, forever.'; else n='escapes on an open orbit; it can never fall in.';
+    this.out.innerHTML=`<b>Einstein:</b> ${g}<br><b>Newton:</b> ${n}`;}
+  frame(dt,t){const {ctx,w,h}=this; this.geom(); ctx.clearRect(0,0,w,h);
+    const {ml,mr,mt,mb}=this, pw=w-ml-mr, ph=h-mt-mb;
+    ctx.font="500 11.5px Manrope, sans-serif"; ctx.textBaseline='middle';
+    for(const v of [-.05,0,.05,.1,.15]){const y=this.Y(v); ctx.strokeStyle=v===0?'rgba(200,210,255,.3)':'rgba(200,210,255,.08)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(w-mr,y); ctx.stroke();
+      ctx.fillStyle='rgba(200,210,240,.6)'; ctx.textAlign='right'; ctx.fillText(v.toFixed(2),ml-6,y);}
+    for(const r of [2,6,10,15,20,25,30]){const x=this.X(r); ctx.strokeStyle='rgba(200,210,255,.07)'; ctx.beginPath(); ctx.moveTo(x,mt); ctx.lineTo(x,h-mb); ctx.stroke();
+      ctx.fillStyle='rgba(200,210,240,.6)'; ctx.textAlign='center'; ctx.fillText(String(r),x,h-mb+14);}
+    label(ctx,'r / M',w-mr,h-6,{align:'right',color:'rgba(200,210,240,.7)',font:"italic 13px 'STIX Two Text', serif",base:'bottom'});
+    label(ctx,'V(r)',ml+6,mt+8,{color:'rgba(200,210,240,.7)',font:"italic 14px 'STIX Two Text', serif"});
+    const x6=this.X(6); ctx.setLineDash([3,5]); ctx.strokeStyle='rgba(123,224,166,.5)'; ctx.beginPath(); ctx.moveTo(x6,mt); ctx.lineTo(x6,h-mb); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx,'ISCO 6M',x6+5,h-mb-10,{color:'rgba(123,224,166,.85)',font:"600 11px Manrope, sans-serif"});
+    label(ctx,'horizon',ml+4,h-mb-10,{color:'rgba(255,190,140,.7)',font:"600 11px Manrope, sans-serif"});
+    ctx.save(); ctx.beginPath(); ctx.rect(ml,mt,pw,ph); ctx.clip();
+    const curve=(V,col,lw,dash)=>{ctx.setLineDash(dash||[]); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath();
+      for(let i=0;i<=320;i++){const r=this.x0+(this.x1-this.x0)*i/320; const y=this.Y(Math.max(V.call(this,r),this.y0-1)); i?ctx.lineTo(this.X(r),y):ctx.moveTo(this.X(r),y);} ctx.stroke(); ctx.setLineDash([]);};
+    curve(this.VN,'rgba(127,184,255,.95)',2,[7,5]);
+    ctx.shadowColor='rgba(255,170,80,.8)'; ctx.shadowBlur=10; curve(this.VG,'#ffb35c',2.6); ctx.shadowBlur=0;
+    const yE=this.Y(this.E);
+    ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(ml,yE); ctx.lineTo(w-mr,yE); ctx.stroke();
+    const ig=this.intervals(this.VG), inn=this.intervals(this.VN);
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(255,179,92,.55)'; ctx.lineWidth=6; for(const [a,b] of ig){ctx.beginPath(); ctx.moveTo(this.X(a),yE-4); ctx.lineTo(this.X(b),yE-4); ctx.stroke();}
+    ctx.strokeStyle='rgba(127,184,255,.55)'; ctx.lineWidth=4; for(const [a,b] of inn){ctx.beginPath(); ctx.moveTo(this.X(a),yE+5); ctx.lineTo(this.X(b),yE+5); ctx.stroke();}
+    ctx.lineCap='butt';
+    const ex=this.extrema();
+    if(ex){glowDot(ctx,this.X(ex.ru),this.Y(this.VG(ex.ru)),9,[255,120,140],1); glowDot(ctx,this.X(ex.rs),this.Y(this.VG(ex.rs)),9,[123,224,166],1);}
+    const rn=this.L*this.L; if(rn<this.x1) glowDot(ctx,this.X(rn),this.Y(this.VN(rn)),8,[150,200,255],1);
+    /* moving "balls" */
+    const ball=(ints,col,off,ph)=>{if(!ints.length) return; const [a,b]=ints[ints.length-1]; let r;
+      if(a<=this.x0+.05){const u=((t*.16+ph)%1); r=b-(b-this.x0)*Math.pow(u,1.6);}
+      else if(b>=this.x1-.05){const u=Math.abs(Math.sin(t*.45+ph)); r=a+(this.x1-a)*u*u;}
+      else{r=a+(b-a)*(.5-.5*Math.cos(t*1.3+ph));}
+      glowDot(ctx,this.X(r),yE+off,8,col,1);};
+    ball(ig,[255,200,130],-4,0); ball(inn,[160,205,255],5,.5);
+    ctx.restore();
+  }
+}
+
+/* ================= orbit lab ================= */
+class OrbitLab extends Canvas2D{
+  constructor(cv){super(cv,2); this.ps=[]; this.fx=[]; this.ci=0; this.mode='both'; this.R=24; this.msg=Q('#ol-msg');
+    const bind=(id,key,fmt,cb)=>{const el=Q('#'+id), o=Q('#'+id+'-o'); const f=()=>{this[key]=+el.value; o.textContent=fmt(this[key]); if(cb) cb();}; el.addEventListener('input',f); this[key]=+el.value; o.textContent=fmt(this[key]);};
+    bind('ol-a','a',v=>v.toFixed(2),()=>{ if(this.ps.some(p=>p.mode==='gr')){this.ps=this.ps.filter(p=>p.mode!=='gr'); this.say('Spin changed: Einstein particles cleared. Launch again.');} });
+    bind('ol-L','L',v=>(v>0?'+':'')+v.toFixed(2)); bind('ol-r','r0',v=>v.toFixed(1));
+    QA('#ol-mode button').forEach(b=>b.addEventListener('click',()=>{QA('#ol-mode button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); this.mode=b.dataset.v;}));
+    Q('#ol-go').addEventListener('click',()=>this.launchSet(this.r0,-PI/2,this.L));
+    Q('#ol-drop').addEventListener('click',()=>this.launchSet(this.r0,-PI/2,0));
+    Q('#ol-clear').addEventListener('click',()=>{this.ps=[]; this.say('Cleared.');});
+    cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)*this.w/r.width-this.w/2, y=(e.clientY-r.top)*this.h/r.height-this.h/2;
+      const rr=Math.hypot(x,y)/this.S; if(rr<3||rr>this.R) return; this.launchSet(rr,Math.atan2(y,x),this.L);});
+    this.started=false;}
+  say(t){this.msg.textContent=t;}
+  launchSet(r0,phi,L){const msgs=[]; if(this.mode!=='gr') msgs.push(this.launch('newton',r0,phi,L)); if(this.mode!=='newton') msgs.push(this.launch('gr',r0,phi,L)); this.say(msgs.filter(Boolean).join('  '));}
+  launch(mode,r0,phi,L){
+    const p={mode,r:r0,pr:0,phi,L,a:mode==='gr'?this.a:0,trail:[],alive:true,c:this.ci++};
+    p.col=mode==='gr'?[[255,179,92],[255,140,90],[255,214,140]][p.c%3]:[[127,184,255],[160,210,255],[120,150,255]][p.c%3];
+    let m='';
+    if(mode==='gr'){const E=Kerr.E0(r0,p.a,L); if(E===null){return 'No orbit can start at rest there; try a larger radius.';}
+      p.E=E; m=`Einstein: E = ${E.toFixed(4)}${E>=1?' (unbound)':''}.`;
+      if(L===0&&p.a>0) m+=' Zero angular momentum, yet it will circle: frame dragging.';}
+    else m=L===0?'Newton: dropped straight in.':'Newton: launched.';
+    this.ps.push(p); while(this.ps.length>8) this.ps.shift(); return m;}
+  stepGR(p,dtau){let left=dtau, n=0; const rp=Kerr.rp(p.a);
+    while(left>1e-9&&n++<600){const r=p.r; const dT=Math.min(left,.012*Math.pow(r,1.5)+.003,.45); const dl=dT/(r*r);
+      const f=(rr,pr)=>{const [a1,b1]=Kerr.rhs(rr,p.a,p.E,p.L); return [pr,a1,b1];};
+      const k1=f(r,p.pr), k2=f(r+dl/2*k1[0],p.pr+dl/2*k1[1]), k3=f(r+dl/2*k2[0],p.pr+dl/2*k2[1]), k4=f(r+dl*k3[0],p.pr+dl*k3[1]);
+      p.r+=dl/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]); p.pr+=dl/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]); p.phi+=dl/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+      left-=dT; p.trail.push(p.r*Math.cos(p.phi),p.r*Math.sin(p.phi));
+      if(p.r<rp+.02){p.alive=false; p.fate='Einstein particle crossed the event horizon.'; break;}
+      if(p.r>90){p.alive=false; p.fate='Einstein particle escaped.'; break;}}}
+  stepN(p,dtau){let left=dtau,n=0; const L2=p.L*p.L;
+    while(left>1e-9&&n++<600){const r=p.r; const dT=Math.min(left,.012*Math.pow(r,1.5)+.003,.45);
+      const f=(rr,vr)=>[vr,L2/(rr*rr*rr)-1/(rr*rr),p.L/(rr*rr)];
+      const k1=f(r,p.pr), k2=f(r+dT/2*k1[0],p.pr+dT/2*k1[1]), k3=f(r+dT/2*k2[0],p.pr+dT/2*k2[1]), k4=f(r+dT*k3[0],p.pr+dT*k3[1]);
+      p.r+=dT/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]); p.pr+=dT/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]); p.phi+=dT/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+      left-=dT; p.trail.push(p.r*Math.cos(p.phi),p.r*Math.sin(p.phi));
+      if(p.r<.35){p.alive=false; p.fate='Newton particle hit the centre.'; break;}
+      if(p.r>90){p.alive=false; p.fate='Newton particle escaped.'; break;}}}
+  frame(dt,t){
+    if(!this.started){this.started=true; this.launchSet(12,-PI/2,3.9);}
+    const {ctx,w,h}=this, cx=w/2, cy=h/2; const S=this.S=Math.min(w,h)/(2*this.R); ctx.clearRect(0,0,w,h);
+    const a=this.a, showGR=this.mode!=='newton'||this.ps.some(p=>p.mode==='gr');
+    ctx.lineWidth=1; for(let r=5;r<=20;r+=5){ctx.strokeStyle='rgba(150,170,255,.07)'; ctx.beginPath(); ctx.arc(cx,cy,r*S,0,TAU); ctx.stroke();
+      label(ctx,r+'M',cx+r*S*.7071+3,cy-r*S*.7071-3,{color:'rgba(170,185,230,.45)',font:"500 10.5px Manrope, sans-serif"});}
+    const dash=(r,col,d)=>{ctx.setLineDash(d); ctx.strokeStyle=col; ctx.beginPath(); ctx.arc(cx,cy,r*S,0,TAU); ctx.stroke(); ctx.setLineDash([]);};
+    if(showGR){const rp=Kerr.rp(a);
+      dash(Kerr.isco(a,true),'rgba(123,224,166,.55)',[4,5]); if(a>.02) dash(Kerr.isco(a,false),'rgba(123,224,166,.25)',[2,6]);
+      if(a>.02){ctx.fillStyle='rgba(255,150,60,.12)'; ctx.beginPath(); ctx.arc(cx,cy,2*S,0,TAU); ctx.arc(cx,cy,rp*S,0,TAU,true); ctx.fill(); dash(2,'rgba(255,179,92,.7)',[3,4]);}
+      glowDot(ctx,cx,cy,rp*S*2.2,[255,160,90],.25); ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,rp*S,0,TAU); ctx.fill();
+      ctx.strokeStyle='rgba(205,228,255,.8)'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(cx,cy,rp*S,0,TAU); ctx.stroke();
+      if(a>.02){const aa=(reduced?0:t*.8); ctx.strokeStyle='rgba(255,210,150,.6)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(cx,cy,rp*S+5,aa,aa+1.2); ctx.stroke();}}
+    else{glowDot(ctx,cx,cy,18,[255,230,180],1); dash(2,'rgba(200,210,255,.25)',[2,4]);}
+    const dtau=(reduced?10:24)*dt;
+    ctx.globalCompositeOperation='lighter';
+    for(const p of this.ps){
+      if(p.alive){ if(p.mode==='gr') this.stepGR(p,dtau); else this.stepN(p,dtau);
+        if(!p.alive){ this.say(p.fate); const n=p.trail.length; this.fx.push({x:p.trail[n-2],y:p.trail[n-1],t0:t,col:p.col}); } }
+      if(p.trail.length>3200) p.trail.splice(0,p.trail.length-3200);
+      const tr=p.trail, n=tr.length/2; if(n<2) continue; const chunks=8, per=Math.ceil(n/chunks);
+      for(let c=0;c<chunks;c++){const i0=c*per, i1=Math.min(n-1,(c+1)*per); if(i1<=i0) continue;
+        ctx.strokeStyle=rgba(p.col,(p.alive?.12:.06)+(p.alive?.7:.3)*(c+1)/chunks); ctx.lineWidth=p.mode==='gr'?1.8:1.4; ctx.beginPath();
+        for(let i=i0;i<=i1;i++){const x=cx+tr[2*i]*S, y=cy+tr[2*i+1]*S; i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y);} ctx.stroke();}
+      if(p.alive){const x=cx+p.r*Math.cos(p.phi)*S, y=cy+p.r*Math.sin(p.phi)*S; glowDot(ctx,x,y,9,p.col,1);}
+    }
+    this.fx=this.fx.filter(f=>t-f.t0<1.4);
+    for(const f of this.fx){const k=(t-f.t0)/1.4; ctx.strokeStyle=rgba(f.col,1-k); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx+f.x*S,cy+f.y*S,4+k*30,0,TAU); ctx.stroke();}
+    ctx.globalCompositeOperation='source-over';
+  }
+}
+
+/* ================= Chapter 3: 3D anatomy of a Kerr black hole ================= */
+class Anatomy extends Canvas2D{
+  constructor(section){super(Q('.stage canvas',section),2); this.track=stepTracker(section); this.s=0; this.a=.9; this.ringGlow=0; this.ringPt=null;
+    const a=this.a; this.rp=Kerr.rp(a); this.rm=Kerr.rm(a);
+    this.surf=[
+      {key:'ergo',idx:1,col:[255,179,92],r:th=>1+Math.sqrt(Math.max(0,1-a*a*Math.cos(th)**2)),name:'ergosphere boundary'},
+      {key:'rp',idx:2,col:[200,228,255],r:()=>this.rp,name:'outer horizon r₊'},
+      {key:'rm',idx:3,col:[195,155,255],r:()=>this.rm,name:'inner horizon r₋'},
+      {key:'ergoIn',idx:3.4,col:[255,140,190],r:th=>1-Math.sqrt(Math.max(0,1-a*a*Math.cos(th)**2)),name:'inner ergosurface'}];
+    reseed(5); this.ps=[];
+    for(let i=0;i<(coarse?130:200);i++){const th=.3+rand()*(PI-.6); const r=this.rp+.06+Math.pow(rand(),1.2)*(3.3-this.rp); this.ps.push({r,th,ph:rand()*TAU});}
+    Fly.sources.ring=()=>this.ringPt?this.vp(this.ringPt.x,this.ringPt.y):null; Fly.emit.ring=()=>{this.ringGlow=1;};}
+  cam(){const s=this.s, k=Math.floor(clamp(s,0,3.999)), f=sm(s-k,.15,.85);
+    const Z=[1,1.08,1.4,1.85,2.05], P=[.38,.5,.3,.2,.62];
+    return {zoom:lerp(Z[k],Z[k+1],f), pitch:lerp(P[k],P[k+1],f)};}
+  frame(dt,t){
+    const tgt=this.track(); this.s+=(tgt-this.s)*(1-Math.exp(-dt*(reduced?20:2.4))); this.ringGlow*=Math.exp(-dt*.9);
+    const {ctx,w,h,a}=this, m=narrow(); ctx.clearRect(0,0,w,h);
+    const cx=w/2, cy=m?h*.3:h*.5, base=(m?Math.min(w,h*.56):Math.min(w,h*.92))/(2*2.75);
+    const c=this.cam(), S=base*c.zoom; this.yaw=(this.yaw||0)+dt*(reduced?0:.16);
+    const cyw=Math.cos(this.yaw), syw=Math.sin(this.yaw), cp=Math.cos(c.pitch), sp=Math.sin(c.pitch), F=7;
+    const proj=(X,Y,Z)=>{const xv=X*cyw-Y*syw, yd=X*syw+Y*cyw; const up=Z*cp+yd*sp, dep=yd*cp-Z*sp; const k=F/(F+dep*.9); return [cx+xv*S*k, cy-up*S*k, dep];};
+    const cart=(r,th,ph)=>{const rho=Math.sqrt(r*r+a*a)*Math.sin(th); return [rho*Math.cos(ph),rho*Math.sin(ph),r*Math.cos(th)];};
+    const s=this.s, wgt=idx=>Math.max(.16+.84*Math.max(0,1-Math.abs(s-idx)*1.25), .5*(1-clamp(s,0,1)));
+    /* glow behind */
+    ctx.globalCompositeOperation='lighter'; glowDot(ctx,cx,cy,S*2.6,[150,110,255],.18);
+    /* wireframes */
+    const nM=coarse?12:16, nP=coarse?7:9, segM=30, segP=44;
+    for(const sf of this.surf){const W=wgt(sf.idx); if(W<.02) continue;
+      const front=new Path2D(), back=new Path2D();
+      const addSeg=(p0,p1)=>{const P=(p0[2]+p1[2])<0?front:back; P.moveTo(p0[0],p0[1]); P.lineTo(p1[0],p1[1]);};
+      for(let i=0;i<nM;i++){const ph=i/nM*TAU; let prev=null;
+        for(let j=0;j<=segM;j++){const th=j/segM*PI; const q=proj(...cart(sf.r(th),th,ph)); if(prev) addSeg(prev,q); prev=q;}}
+      for(let i=1;i<nP;i++){const th=i/nP*PI, rr=sf.r(th); let prev=null;
+        for(let j=0;j<=segP;j++){const ph=j/segP*TAU; const q=proj(...cart(rr,th,ph)); if(prev) addSeg(prev,q); prev=q;}}
+      ctx.lineWidth=1; ctx.strokeStyle=rgba(sf.col,.12*W); ctx.stroke(back);
+      ctx.lineWidth=W>.7?1.5:1.1; ctx.strokeStyle=rgba(sf.col,.62*W); ctx.stroke(front);
+      if(W>.6){let bq=null; for(let j=0;j<24;j++){const q=proj(...cart(sf.r(PI*.4),PI*.4,j/24*TAU)); if(!bq||q[0]<bq[0]) bq=q;} ctx.font="700 12.5px Manrope, sans-serif"; const tw=ctx.measureText(sf.name).width;
+        label(ctx,sf.name,Math.max(tw+8,bq[0]-10),bq[1],{align:'right',color:rgba(sf.col,1),alpha:sm(W,.6,.95),font:"700 12.5px Manrope, sans-serif"});}
+    }
+    /* frame-dragged gas */
+    const sp2=reduced?.2:1;
+    for(const p of this.ps){p.ph+=Kerr.omega(p.r,p.th,a)*dt*3.2*sp2;
+      const q=proj(...cart(p.r,p.th,p.ph)); const inErgo=p.r<1+Math.sqrt(Math.max(0,1-a*a*Math.cos(p.th)**2));
+      const al=(q[2]<0?.85:.35)*(.55+.45*(1-sm(s,2.5,3.5)));
+      ctx.fillStyle=inErgo?`rgba(255,190,110,${al})`:`rgba(190,215,255,${al*.8})`; ctx.fillRect(q[0]-1.1,q[1]-1.1,2.2,2.2);}
+    /* ring singularity */
+    const Wr=wgt(4), rg=this.ringGlow; let best=null;
+    ctx.beginPath(); for(let j=0;j<=80;j++){const ph=j/80*TAU; const q=proj(a*Math.cos(ph),a*Math.sin(ph),0); j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); if(!best||q[0]>best[0]) best=q;}
+    ctx.strokeStyle=`rgba(255,243,200,${.35+.65*Wr})`; ctx.lineWidth=1.5+2.5*Wr+4*rg; ctx.shadowColor='rgba(255,220,150,1)'; ctx.shadowBlur=10+20*Wr+30*rg; ctx.stroke(); ctx.shadowBlur=0;
+    this.ringPt={x:best[0],y:best[1]};
+    if(rg>.02) glowDot(ctx,best[0],best[1],14+40*rg,[255,230,170],rg);
+    if(Wr>.55){ctx.font="700 12.5px Manrope, sans-serif"; const tw=ctx.measureText('ring singularity').width; label(ctx,'ring singularity',Math.min(best[0]+12,w-tw-8),best[1]-18,{color:'#fff1c8',alpha:sm(Wr,.55,.9),font:"700 12.5px Manrope, sans-serif"});
+      /* a path threading the ring */
+      const u=((t*.18)%1), path=[]; for(let j=0;j<=40;j++){const z=2.2-4.4*j/40; path.push(proj(.32*a,0,z));}
+      ctx.setLineDash([4,5]); ctx.strokeStyle=`rgba(255,160,210,${.7*sm(Wr,.55,.9)})`; ctx.lineWidth=1.3; ctx.beginPath(); path.forEach((q,j)=>j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.stroke(); ctx.setLineDash([]);
+      const q=proj(.32*a,0,2.2-4.4*u); glowDot(ctx,q[0],q[1],9,[255,170,220],sm(Wr,.55,.9));
+      const ql=proj(.32*a,0,-1.6); label(ctx,'r < 0',ql[0]+10,ql[1],{color:'#ffb3dc',alpha:sm(Wr,.55,.9)});}
+    ctx.globalCompositeOperation='source-over';
+    /* spin axis */
+    const t0=proj(0,0,2.6), t1=proj(0,0,-2.6); ctx.setLineDash([2,6]); ctx.strokeStyle='rgba(220,225,255,.25)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(t0[0],t0[1]); ctx.lineTo(t1[0],t1[1]); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+/* ================= radii vs spin: interactive graph + cross-section ================= */
+const RadiiState={a:.7,subs:[],set(a){this.a=a; this.subs.forEach(f=>f());}};
+class RadiiPlot extends Canvas2D{
+  constructor(cv){super(cv,2); this.cv.addEventListener('pointerdown',e=>this.pick(e)); this.cv.addEventListener('pointermove',e=>{if(e.buttons&&e.pointerType==='mouse') this.pick(e);});}
+  geom(){this.ml=40; this.mr=narrow()?64:84; this.mt=14; this.mb=34;}
+  X(a){return this.ml+a*(this.w-this.ml-this.mr);} Y(r){return this.mt+(9.6-r)/9.6*(this.h-this.mt-this.mb);}
+  pick(e){this.geom(); const r=this.cv.getBoundingClientRect(); const x=(e.clientX-r.left)*this.w/r.width; const a=clamp((x-this.ml)/(this.w-this.ml-this.mr),0,1);
+    const sl=Q('#rad-a'); sl.value=a.toFixed(3); sl.dispatchEvent(new Event('input'));}
+  frame(dt,t){const {ctx,w,h}=this; this.geom(); ctx.clearRect(0,0,w,h); const a=RadiiState.a, {ml,mr,mt,mb}=this;
+    ctx.font="500 11.5px Manrope, sans-serif"; ctx.textBaseline='middle';
+    for(let r=0;r<=9;r++){const y=this.Y(r); ctx.strokeStyle='rgba(200,210,255,.07)'; ctx.beginPath(); ctx.moveTo(ml,y); ctx.lineTo(w-mr,y); ctx.stroke(); ctx.fillStyle='rgba(200,210,240,.6)'; ctx.textAlign='right'; ctx.fillText(r,ml-6,y);}
+    for(let k=0;k<=5;k++){const x=this.X(k/5); ctx.strokeStyle='rgba(200,210,255,.07)'; ctx.beginPath(); ctx.moveTo(x,mt); ctx.lineTo(x,h-mb); ctx.stroke(); ctx.fillStyle='rgba(200,210,240,.6)'; ctx.textAlign='center'; ctx.fillText((k/5).toFixed(1),x,h-mb+14);}
+    label(ctx,'spin a / M',w-mr,h-5,{align:'right',base:'bottom',color:'rgba(200,210,240,.7)',font:"italic 13px 'STIX Two Text', serif"});
+    label(ctx,'r / M',ml+6,mt+6,{color:'rgba(200,210,240,.7)',font:"italic 13px 'STIX Two Text', serif"});
+    const N=160, curves=[
+      ['ISCO',x=>Kerr.isco(x,false),'#7be0a6',[5,4]],['',x=>Kerr.isco(x,true),'#7be0a6',[]],
+      ['photon',x=>Kerr.ph(x,false),'#ff8fb1',[5,4]],['',x=>Kerr.ph(x,true),'#ff8fb1',[]],
+      ['ergosphere',()=>2,'#ffb35c',[3,4]],['r₊, r₋ meet',Kerr.rp,'#cfe6ff',[]],['',Kerr.rm,'#c39bff',[]]];
+    /* ergosphere band */
+    ctx.fillStyle='rgba(255,170,80,.10)'; ctx.beginPath(); for(let i=0;i<=N;i++){const x=i/N; ctx.lineTo(this.X(x),this.Y(2));} for(let i=N;i>=0;i--){const x=i/N; ctx.lineTo(this.X(x),this.Y(Kerr.rp(x)));} ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); for(let i=0;i<=N;i++){const x=i/N; ctx.lineTo(this.X(x),this.Y(Kerr.rp(x)));} ctx.lineTo(this.X(1),this.Y(0)); ctx.lineTo(this.X(0),this.Y(0)); ctx.fill();
+    for(const [nm,f,col,d] of curves){ctx.setLineDash(d); ctx.strokeStyle=col; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<=N;i++){const x=i/N*.9999; const y=this.Y(f(x)); i?ctx.lineTo(this.X(x),y):ctx.moveTo(this.X(x),y);} ctx.stroke(); ctx.setLineDash([]);
+      if(nm){const yy=this.Y(f(.9999)); label(ctx,nm,w-mr+6,yy,{color:col,font:"600 10.5px Manrope, sans-serif"});}}
+    label(ctx,'dashed: against the spin',ml+8,this.Y(9.1),{color:'rgba(200,210,240,.65)',font:"500 10.5px Manrope, sans-serif"});
+    const x=this.X(a); ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,mt); ctx.lineTo(x,h-mb); ctx.stroke();
+    for(const [nm,f,col] of curves){glowDot(ctx,x,this.Y(f(Math.min(a,.9999))),7,hex2rgb(col),1);}
+  }
+}
+class XSec extends Canvas2D{
+  constructor(cv){super(cv,2); this.ph=[0,0];}
+  frame(dt,t){const {ctx,w,h}=this, a=RadiiState.a, cx=w/2, cy=h/2; ctx.clearRect(0,0,w,h);
+    const am=Math.min(a,.9999), rho=r=>Math.sqrt(r*r+am*am);
+    const iR=Kerr.isco(am,false), S=Math.min(w,h)/(2*(rho(iR)+.7)); const rp=Kerr.rp(am), rm=Kerr.rm(am);
+    const circ=(r,col,lw,d)=>{ctx.setLineDash(d||[]); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath(); ctx.arc(cx,cy,r*S,0,TAU); ctx.stroke(); ctx.setLineDash([]);};
+    circ(rho(Kerr.isco(am,false)),'rgba(123,224,166,.5)',1.4,[5,4]); circ(rho(Kerr.isco(am,true)),'rgba(123,224,166,.9)',1.6);
+    circ(rho(Kerr.ph(am,false)),'rgba(255,143,177,.45)',1.2,[3,4]); circ(rho(Kerr.ph(am,true)),'rgba(255,143,177,.85)',1.3);
+    ctx.fillStyle='rgba(255,160,70,.18)'; ctx.beginPath(); ctx.arc(cx,cy,rho(2)*S,0,TAU); ctx.arc(cx,cy,rho(rp)*S,0,TAU,true); ctx.fill(); circ(rho(2),'rgba(255,179,92,.8)',1.2,[3,3]);
+    ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,rho(rp)*S,0,TAU); ctx.fill(); circ(rho(rp),'rgba(207,230,255,.95)',1.8);
+    circ(rho(rm),'rgba(195,155,255,.85)',1.3,[4,3]);
+    if(am>.01){ctx.save(); ctx.shadowColor='rgba(255,230,160,1)'; ctx.shadowBlur=12; circ(am,'rgba(255,243,200,.95)',1.8); ctx.restore();}
+    else glowDot(ctx,cx,cy,5,[255,243,200],1);
+    /* gas on the two innermost stable orbits, moving at the Kerr circular-orbit rate */
+    const sp=reduced?.15:1;
+    [[true,0],[false,1]].forEach(([pro,k])=>{const r=Kerr.isco(am,pro); const Om=(pro?1:-1)/(Math.pow(r,1.5)+(pro?am:-am));
+      this.ph[k]+=Om*dt*14*sp; for(let j=0;j<3;j++){const ang=this.ph[k]+j*TAU/3; glowDot(ctx,cx+Math.cos(ang)*rho(r)*S,cy+Math.sin(ang)*rho(r)*S,7,pro?[150,240,190]:[110,190,150],pro?1:.7);}});
+    label(ctx,'top view of the equator',10,14,{color:'rgba(200,210,240,.6)',font:"500 11px Manrope, sans-serif"});
+  }
+}
+function initRadii(){const sl=Q('#rad-a'), o=Q('#rad-a-o'), out=Q('#rad-out'); new RadiiPlot(Q('#radii')); new XSec(Q('#xsec'));
+  const upd=()=>{const a=+sl.value; RadiiState.set(a); o.textContent=a.toFixed(3); const am=Math.min(a,.9999); const rp=Kerr.rp(am);
+    out.innerHTML=`<b>r₊</b> = ${rp.toFixed(3)}M &nbsp; <b>r₋</b> = ${Kerr.rm(am).toFixed(3)}M &nbsp; <b>ISCO</b> = ${Kerr.isco(am,true).toFixed(2)}M (with) / ${Kerr.isco(am,false).toFixed(2)}M (against) &nbsp; <b>photon orbit</b> = ${Kerr.ph(am,true).toFixed(2)}M / ${Kerr.ph(am,false).toFixed(2)}M &nbsp; <b>horizon spin rate</b> Ω<sub>H</sub> = ${(am/(2*rp)).toFixed(3)} c³/GM`;};
+  sl.addEventListener('input',upd); upd();}
+
+/* ================= light wavefronts dragged by spin ================= */
+class Wave extends Canvas2D{
+  constructor(cv){super(cv,2); const sl=Q('#wave-a'), o=Q('#wave-a-o'); const f=()=>{this.a=+sl.value; o.textContent=this.a.toFixed(2);}; sl.addEventListener('input',f); f();}
+  quant(r,a){const D=r*r-2*r+a*a, A=r*(r*r*r+a*a*r+2*a*a), gpp=A/(r*r), om=2*a/(r*r*r+a*a*r+2*a*a), al=Math.sqrt(Math.max(0,r*r*D/A));
+    return {om, half:al/Math.sqrt(gpp), rad:D/Math.sqrt(A)};}
+  frame(dt,t){const {ctx,w,h}=this, a=this.a, cx=w/2, cy=h/2, S=Math.min(w,h)/(2*7.6); ctx.clearRect(0,0,w,h);
+    const rp=Kerr.rp(a);
+    ctx.fillStyle='rgba(255,150,60,.13)'; ctx.beginPath(); ctx.arc(cx,cy,2*S,0,TAU); ctx.arc(cx,cy,rp*S,0,TAU,true); ctx.fill();
+    ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(255,179,92,.75)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(cx,cy,2*S,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,rp*S,0,TAU); ctx.fill(); ctx.strokeStyle='rgba(207,230,255,.9)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.arc(cx,cy,rp*S,0,TAU); ctx.stroke();
+    const radii=[6.6,4.3,2.9,2.0,(2+rp)/2,rp+.05].filter((r,i,arr)=>r>rp+.03&&arr.indexOf(r)===i);
+    const n=radii.length;
+    radii.forEach((r,k)=>{const phi=-PI/2+k*TAU/n+.3, ux=Math.cos(phi), uy=Math.sin(phi), tx=-uy, ty=ux;
+      const ex=cx+ux*r*S, ey=cy+uy*r*S, q=this.quant(r,a), inE=r<2-1e-6;
+      const vmax=Math.max(r*(q.half+Math.abs(q.om)),q.rad,1e-4), tmax=clamp(1.05/vmax,1.2,14);
+      for(let j=0;j<2;j++){const u=((t*(reduced?.05:.3)+k*.13+j*.5)%1), tau=u*tmax;
+        const ox=ex+tx*r*q.om*tau*S, oy=ey+ty*r*q.om*tau*S; const A1=Math.max(.5,r*q.half*tau*S), B1=Math.max(.5,q.rad*tau*S);
+        ctx.strokeStyle=inE?`rgba(255,200,130,${(1-u)*.95})`:`rgba(190,220,255,${(1-u)*.9})`; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.ellipse(ox,oy,A1,B1,Math.atan2(ty,tx),0,TAU); ctx.stroke();}
+      glowDot(ctx,ex,ey,7,inE?[255,190,110]:[200,225,255],1);
+    });
+    label(ctx,'ergosphere',cx,cy-2*S-10,{align:'center',color:'#ffc785',font:"600 11.5px Manrope, sans-serif"});
+    label(ctx,'spin ↻',cx,cy+2*S+14,{align:'center',color:'rgba(220,225,255,.6)',font:"600 11px Manrope, sans-serif"});
+  }
+}
+
+/* ================= Chapter 4: building Penrose diagrams (scroll-driven morphs) ================= */
+class PenroseStage extends Canvas2D{
+  constructor(section){super(Q('.stage canvas',section),2); this.track=stepTracker(section); this.s=0; this.camY=1; this.build();}
+  build(){
+    const lin=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+    const posR=lin(0,1.555,70).map(Math.tan), T=lin(-1.555,1.555,150).map(Math.tan);
+    /* Minkowski grid in (t, x) */
+    this.mkR=[]; this.mkL=[];
+    for(let t=-6;t<=6;t++){this.mkR.push(posR.map(r=>[t,r])); this.mkL.push(posR.map(r=>[t,-r]));}
+    for(let r=1;r<=6;r++){this.mkR.push(T.map(t=>[t,r])); this.mkL.push(T.map(t=>[t,-r]));}
+    this.mkEdge=T.map(t=>[t,0]);
+    this.world=lin(-8,8,160).map(t=>[t,2+1.6*Math.sin(t/2)]);
+    const rr=lin(0,1.555,80).map(Math.tan).reverse();
+    this.bounce=[...rr.map(r=>[-1-r,r]),...rr.slice().reverse().map(r=>[-1+r,r])];
+    /* Schwarzschild: region I lines carry three representations */
+    const kI=(t,r)=>{const q=Math.sqrt((r-1)*Math.exp(r)); return [q*Math.cosh(t/2),q*Math.sinh(t/2)];};
+    const kII=(t,r)=>{const q=Math.sqrt((1-r)*Math.exp(r)); return [q*Math.sinh(t/2),q*Math.cosh(t/2)];};
+    this.s3=(t,r)=>[r*.42,t*.3];
+    const KW=(X,Tk)=>[X*.42,Tk*.42], PW=(X,Tk)=>{const u=Math.atan(Tk-X), v=Math.atan(Tk+X); return [(v-u)/PI,(v+u)/PI];};
+    this.KW=KW; this.PW=PW;
+    const ts=lin(-6,6,100), rsA=lin(0,1,90).map(u=>1+1e-4+7*u*u);
+    const IA=[]; for(const r of [1.05,1.2,1.5,2,2.6,3.5,5]) IA.push(ts.map(t=>[t,r])); for(let t=-3;t<=3;t++) IA.push(rsA.map(r=>[t,r]));
+    this.A=IA.map(l=>l.map(([t,r])=>{const [X,Tk]=kI(t,r); return [...this.s3(t,r),...KW(X,Tk),...PW(X,Tk)];}));
+    const kru=[];
+    for(const l of IA) kru.push(l.map(([t,r])=>{const [X,Tk]=kI(t,r); return [-X,Tk];}));
+    const rII=lin(.001,.999,60);
+    const II=[]; for(const r of [.25,.5,.75]) II.push(ts.map(t=>kII(t,r))); for(let t=-3;t<=3;t++) II.push(rII.map(r=>kII(t,r)));
+    II.forEach(l=>{kru.push(l); kru.push(l.map(([X,Tk])=>[X,-Tk]));});
+    this.B=kru.map(l=>l.map(([X,Tk])=>[...KW(X,Tk),...PW(X,Tk)]));
+    const hz=lin(-1.56,1.56,90).map(Math.tan);
+    this.hor=[hz.map(k=>[...KW(k,k),...PW(k,k)]), hz.map(k=>[...KW(-k,k),...PW(-k,k)])];
+    const sg=lin(-4.6,4.6,140).map(Math.sinh);
+    this.sing=[sg.map(X=>{const Tk=Math.sqrt(1+X*X); return [...KW(X,Tk),...PW(X,Tk)];}), sg.map(X=>{const Tk=-Math.sqrt(1+X*X); return [...KW(X,Tk),...PW(X,Tk)];})];
+    this.sliceX=lin(-5.2,5.2,200).map(Math.sinh);
+    /* infalling light ray in Schwarzschild coordinates: t = C - r - ln(r-1) */
+    this.C=-3+4+Math.log(3); this.inRay=lin(0,1,120).map(u=>{const r=1+3*Math.pow(1-u,3)+1e-5; return [this.C-r-Math.log(r-1),r];}).filter(p=>p[0]<4.2);
+    /* Kerr tower */
+    const d=.5; this.kr=[]; this.rings=[]; this.scri=[];
+    for(let k=-1;k<=2;k++){const y0=2*k;
+      const add=(type,poly,lab)=>{const cy=poly.reduce((s,p)=>s+p[1],0)/poly.length, cx=poly.reduce((s,p)=>s+p[0],0)/poly.length; this.kr.push({type,poly,lab,cx,cy});};
+      const extName=k===0?['our universe','another universe']:k>0?['a new universe','a new universe']:['an earlier universe','an earlier universe'];
+      add('ext',[[0,y0],[d,y0+d],[2*d,y0],[d,y0-d]],extName[0]); add('ext',[[0,y0],[-d,y0+d],[-2*d,y0],[-d,y0-d]],extName[1]);
+      add('bh',[[0,y0],[d,y0+d],[0,y0+2*d],[-d,y0+d]],'black hole');
+      add('in',[[d,y0+d],[0,y0+2*d],[d,y0+3*d]],'r < r₋'); add('in',[[-d,y0+d],[0,y0+2*d],[-d,y0+3*d]],'r < r₋');
+      add('neg',[[d,y0+d],[d,y0+3*d],[2*d,y0+2*d]],'r < 0'); add('neg',[[-d,y0+d],[-d,y0+3*d],[-2*d,y0+2*d]],'r < 0');
+      add('wh',[[0,y0+2*d],[d,y0+3*d],[0,y0+4*d],[-d,y0+3*d]],'white hole');
+      this.rings.push([d,y0+d,y0+3*d],[-d,y0+d,y0+3*d]);
+      this.scri.push([[d,y0+d],[2*d,y0],[d,y0-d]],[[-d,y0+d],[-2*d,y0],[-d,y0-d]],[[d,y0+3*d],[2*d,y0+2*d],[d,y0+d]],[[-d,y0+3*d],[-2*d,y0+2*d],[-d,y0+d]]);}
+    const wp=[[.675,-.25],[.45,.2],[.275,.55],[.375,.875],[.35,1.3],[.225,1.6],[.375,1.95],[.475,2.3]];
+    this.trav=[]; for(let i=0;i<wp.length-1;i++){const p0=wp[Math.max(0,i-1)],p1=wp[i],p2=wp[i+1],p3=wp[Math.min(wp.length-1,i+2)];
+      for(let k=0;k<30;k++){const u=k/30,u2=u*u,u3=u2*u; this.trav.push([0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*u+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*u2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*u3)));}}
+    this.trav.push(wp[wp.length-1]);
+  }
+  frame(dt,t){
+    const tgt=this.track(); this.s+=(tgt-this.s)*(1-Math.exp(-dt*(reduced?20:2.3)));
+    const {ctx,w,h}=this, s=this.s, m=narrow(); ctx.clearRect(0,0,w,h);
+    const cx=w/2, cy=m?h*.29:h*.5, B=m?Math.min(w/2.3,h*.5/2.05):Math.min(w/2.3,h/2.3);
+    const cams=[[0,0,1],[.5,0,1],[.5,0,1],[.85,0,1],[0,0,1],[0,0,1.05],[0,0,1.05],[0,1,.66],[0,1,.78]];
+    const k=Math.min(7,Math.floor(clamp(s,0,7.999))), f=sm(s-k,.2,.9); const c0=cams[k],c1=cams[k+1];
+    let camX=lerp(c0[0],c1[0],f), camY=lerp(c0[1],c1[1],f); const camZ=lerp(c0[2],c1[2],f);
+    const tf=sm(s,7.08,7.92), ti=Math.min(this.trav.length-1,Math.floor(tf*(this.trav.length-1))), head=this.trav[ti];
+    if(s>7){camY=lerp(1,clamp(head[1]+.35,.4,2.3),sm(s,7,7.35));}
+    const Z=B*camZ, SX=x=>cx+(x-camX)*Z, SY=y=>cy-(y-camY)*Z;
+    this.SX=SX; this.SY=SY;
+    const line=(pts,fx,col,lw,alpha,dash)=>{if(alpha<.01) return; ctx.globalAlpha=alpha; ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.setLineDash(dash||[]); ctx.beginPath();
+      for(let i=0;i<pts.length;i++){const [x,y]=fx(pts[i]); const X=SX(x), Y=SY(y); if(!isFinite(X)||!isFinite(Y)) continue; i?ctx.lineTo(clamp(X,-2e4,2e4),clamp(Y,-2e4,2e4)):ctx.moveTo(clamp(X,-2e4,2e4),clamp(Y,-2e4,2e4));}
+      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;};
+    const txt=(s0,x,y,o={})=>label(ctx,s0,SX(x),SY(y),o);
+    const MF="italic 17px 'STIX Two Text', 'Cambria Math', serif";
+    /* ---------- Minkowski ---------- */
+    const aM=1-sm(s,2.3,2.75), m1=sm(s,1.2,1.9), left=1-sm(s,.25,.8);
+    if(aM>.01){
+      const raw=([t,x])=>[x/6,t/6], cmp=([t,x])=>{const U=Math.atan(t-x),V=Math.atan(t+x); return [(V-U)/PI,(V+U)/PI];};
+      const mix=p=>{const a=raw(p),b=cmp(p); return [lerp(a[0],b[0],m1),lerp(a[1],b[1],m1)];};
+      for(const l of this.mkR) line(l,mix,'rgba(150,200,255,1)',1,.22*aM);
+      for(const l of this.mkL) line(l,raw,'rgba(150,200,255,1)',1,.22*aM*left);
+      line(this.mkEdge,mix,'rgba(220,235,255,1)',1.6,.7*aM);
+      const ax=1-sm(s,.3,.8);
+      if(ax>.01){ line([[-8,8],[8,-8]],raw,'rgba(255,200,120,1)',2,.9*ax); line([[-8,-8],[8,8]],raw,'rgba(255,200,120,1)',2,.9*ax);
+        ctx.globalAlpha=.1*ax; ctx.fillStyle='#ffb35c'; ctx.beginPath(); ctx.moveTo(SX(0),SY(0)); ctx.lineTo(SX(1.4),SY(1.4)); ctx.lineTo(SX(-1.4),SY(1.4)); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(SX(0),SY(0)); ctx.lineTo(SX(1.4),SY(-1.4)); ctx.lineTo(SX(-1.4),SY(-1.4)); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+        const u=((t*.25)%1)*1.3; glowDot(ctx,SX(u),SY(u),9,[255,220,160],ax); glowDot(ctx,SX(-u),SY(u),9,[255,220,160],ax);
+        txt('future',0,.55,{align:'center',color:'#ffd9a8',alpha:ax}); txt('past',0,-.55,{align:'center',color:'#ffd9a8',alpha:ax});
+        txt('elsewhere',.72,.06,{align:'center',color:'rgba(200,210,255,.7)',alpha:ax}); txt('x = ct',.95,.86,{align:'right',font:MF,color:'#ffcf8a',alpha:ax});
+        txt('t',.04,1.02,{font:MF,alpha:ax}); txt('x',1.02,-.04,{font:MF,alpha:ax});}
+      line(this.world,mix,'rgba(140,240,200,1)',2.2,.95*aM);
+      for(const tt of [-4,-1.5,1,3.5]){const x=2+1.6*Math.sin(tt/2), dd=.75; line([[tt+dd,x-dd],[tt,x],[tt+dd,x+dd]],mix,'rgba(140,240,200,1)',1.2,.6*aM);}
+      const rayA=sm(s,.55,1)*aM; line(this.bounce,mix,'#ffcf8a',2,rayA);
+      if(rayA>.01){const n=this.bounce.length, i=Math.floor(((t*.12)%1)*(n-1)); const p=mix(this.bounce[i]); glowDot(ctx,SX(p[0]),SY(p[1]),10,[255,215,150],rayA);}
+      const lc=sm(s,1.75,2)*aM;
+      if(lc>.01){txt('i⁺',.0,1.05,{font:MF,align:'center',alpha:lc}); txt('i⁻',0,-1.07,{font:MF,align:'center',alpha:lc}); txt('i⁰',1.04,0,{font:MF,alpha:lc});
+        txt('ℐ⁺',.56,.56,{font:MF,alpha:lc,color:'#9fe8ff'}); txt('ℐ⁻',.56,-.56,{font:MF,alpha:lc,color:'#9fe8ff'}); txt('r = 0',-.03,.3,{align:'right',alpha:lc,font:MF});
+        line([[0,1],[1,0],[0,-1]],p=>p,'#9fe8ff',1.8,.75*lc);}
+      const wl=sm(s,.05,.5)*(1-sm(s,1.1,1.5))*aM; if(wl>.01) txt('a worldline',2.6/6+.06,-.25,{color:'#a5f3d4',alpha:wl});
+    }
+    /* ---------- Schwarzschild, Kruskal, Penrose ---------- */
+    const aS=sm(s,2.45,2.9)*(1-sm(s,6.1,6.6)), m2=sm(s,3.15,3.85), m3=sm(s,4.15,4.85), k4=sm(s,3.55,3.95);
+    if(aS>.01){
+      const deco3=1-sm(s,3.05,3.45);
+      if(deco3>.01){const s3=this.s3;
+        ctx.globalAlpha=.16*deco3*aS; ctx.fillStyle='#ff7a5c'; ctx.fillRect(SX(0),SY(1.1),SX(.42)-SX(0),SY(-1.1)-SY(1.1)); ctx.globalAlpha=1;
+        line([[-3.6,1],[3.6,1]],([t2,r2])=>s3(t2,r2),'#ffcf8a',1.6,.9*deco3*aS,[6,5]);
+        line([[-3.6,0],[3.6,0]],([t2,r2])=>s3(t2,r2),'rgba(230,235,255,1)',1.2,.6*deco3*aS);
+        txt('r = rₛ',.42,1.15,{align:'center',font:MF,color:'#ffcf8a',alpha:deco3*aS}); txt('r = 0',0,1.15,{align:'center',font:MF,alpha:deco3*aS*.8});
+        txt('r',4.25*.42,-.04,{font:MF,alpha:deco3*aS}); txt('inside',.21,-1.02,{align:'center',color:'#ffb4a0',alpha:deco3*aS});
+        const cone=(r0,t0)=>{const f0=1-1/r0, L=.16; let v1,v2;
+          if(f0>0){const sl=1/f0; const n=Math.hypot(.42,.3*sl); v1=[.42/n*L,.3*sl/n*L]; v2=[-.42/n*L,.3*sl/n*L];}
+          else{const sl=-1/f0; const n=Math.hypot(.42,.3*sl); v1=[-.42/n*L,.3*sl/n*L]; v2=[-.42/n*L,-.3*sl/n*L];}
+          const [x0,y0]=s3(t0,r0); ctx.globalAlpha=.85*deco3*aS; ctx.fillStyle='rgba(255,190,110,.35)'; ctx.strokeStyle='#ffc27a'; ctx.lineWidth=1.3;
+          ctx.beginPath(); ctx.moveTo(SX(x0),SY(y0)); ctx.lineTo(SX(x0+v1[0]),SY(y0+v1[1])); ctx.lineTo(SX(x0+v2[0]),SY(y0+v2[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha=1;};
+        for(const r0 of [1.15,1.6,2.4,3.6]) for(const t0 of [-2.2,0,2.2]) cone(r0,t0);
+        for(const r0 of [.35,.7]) for(const t0 of [-1.6,1.6]) cone(r0,t0);
+        line(this.inRay,([t2,r2])=>s3(t2,r2),'#fff0d0',1.8,.85*deco3*aS);
+        const tt=-3+((t*.8)%7.2); let lo=1+1e-6,hi=4; for(let i=0;i<40;i++){const mid=(lo+hi)/2; (this.C-mid-Math.log(mid-1)>tt)?lo=mid:hi=mid;}
+        if(tt<3.4){const [x0,y0]=s3(tt,(lo+hi)/2); glowDot(ctx,SX(x0),SY(y0),10,[255,240,210],deco3*aS);}
+        txt('incoming light freezes at rₛ (in these coordinates)',.42+.05,-.72,{color:'#ffe9c8',alpha:deco3*aS});
+      }
+      const mixA=p=>m3>0?[lerp(p[2],p[4],m3),lerp(p[3],p[5],m3)]:[lerp(p[0],p[2],m2),lerp(p[1],p[3],m2)];
+      const mixB=p=>[lerp(p[0],p[2],m3),lerp(p[1],p[3],m3)];
+      for(const l of this.A) line(l,mixA,'rgba(150,200,255,1)',1,.3*aS);
+      const aK=k4*aS;
+      for(const l of this.B) line(l,mixB,'rgba(150,200,255,1)',1,.22*aK);
+      for(const l of this.hor) line(l,mixB,'#ffcf8a',1.8,.85*aK);
+      const zig=sm(s,4.5,4.9);
+      for(const l of this.sing){ line(l,mixB,'#ff7a8a',2.2,.9*aK*(1-zig));
+        if(zig>.01){const sgn=l[0][3]>0?1:-1, y=.5*sgn; ctx.globalAlpha=zig*aK; ctx.strokeStyle='#ff7a8a'; ctx.lineWidth=2; ctx.beginPath();
+          for(let i=0;i<=40;i++){const x=-.5+i/40, yy=y+(i%2?.018:-.018)*sgn; i?ctx.lineTo(SX(x),SY(yy)):ctx.moveTo(SX(x),SY(yy));} ctx.stroke(); ctx.globalAlpha=1;}}
+      const rl=k4*aS, nm=sm(s,4.7,5.05)*aS*(1-sm(s,6.05,6.4)), nmR=nm*(1-sm(s,5.2,5.6));
+      const kp=(X,Tk)=>{const a=this.KW(X,Tk), b=this.PW(X,Tk); return [lerp(a[0],b[0],m3),lerp(a[1],b[1],m3)];};
+      [['I',1.6,0,'our universe'],['II',0,.62,'black hole'],['III',-1.6,0,'another universe'],['IV',0,-.62,'white hole']].forEach(([R,X,Tk,name])=>{
+        const [x,y]=kp(X,Tk); txt(R,x,y+.03,{align:'center',font:"700 18px Syne, sans-serif",color:'#fff3e4',alpha:rl*(1-sm(s,6,6.3))}); txt(name,x,y-.06,{align:'center',color:'#cfe9ff',alpha:nmR});});
+      const kl=k4*(1-sm(s,4.2,4.5))*aS;
+      if(kl>.01){txt('T² − X² = 1  (r = 0)',0,.42*1.45,{align:'center',font:MF,color:'#ff9aa6',alpha:kl}); txt('horizon',.42*1.1,.42*1.2,{color:'#ffcf8a',alpha:kl}); txt('X',1.02,-.04,{font:MF,alpha:kl}); txt('T',-.05,.9,{font:MF,alpha:kl});}
+      if(nm>.01){const o={font:MF,alpha:nm};
+        txt('i⁺',.5,.57,{...o,align:'center'}); txt('i⁺',-.5,.57,{...o,align:'center'}); txt('i⁻',.5,-.58,{...o,align:'center'}); txt('i⁻',-.5,-.58,{...o,align:'center'});
+        txt('i⁰',1.03,0,o); txt('i⁰',-1.03,0,{...o,align:'right'});
+        txt('ℐ⁺',.8,.3,{...o,color:'#9fe8ff'}); txt('ℐ⁻',.8,-.3,{...o,color:'#9fe8ff'}); txt('ℐ⁺',-.8,.3,{...o,color:'#9fe8ff',align:'right'}); txt('ℐ⁻',-.8,-.3,{...o,color:'#9fe8ff',align:'right'});
+        txt('singularity, r = 0',0,.58,{align:'center',color:'#ff9aa6',alpha:nm});
+        line([[.5,.5],[1,0],[.5,-.5]],p=>p,'#9fe8ff',1.6,.7*nm); line([[-.5,.5],[-1,0],[-.5,-.5]],p=>p,'#9fe8ff',1.6,.7*nm);}
+      /* Einstein-Rosen bridge */
+      const e6=sm(s,5.25,5.7)*(1-sm(s,6.1,6.45));
+      if(e6>.01){
+        ctx.save(); ctx.shadowColor='rgba(120,230,255,1)'; ctx.shadowBlur=14; line([[-1,0],[1,0]],p=>p,'#8fe9ff',3,e6); ctx.restore();
+        const cT=((t*.12)%1)*1.35; const segs=[[]];
+        for(const X of this.sliceX){ if(cT*cT-X*X>=1){ if(segs[segs.length-1].length) segs.push([]); continue; } segs[segs.length-1].push(this.PW(X,cT)); }
+        for(const sg of segs) if(sg.length>1) line(sg,p=>p,'#bff3ff',1.5,.8*e6,[5,4]);
+        const tp=[[.8,-.14],[.6,.16],[.38,.5]]; line(tp,p=>p,'#ffcf8a',2.4,e6);
+        const uu=((t*.25)%1), hx=lerp(lerp(tp[0][0],tp[1][0],Math.min(1,uu*2)),tp[2][0],Math.max(0,uu*2-1)), hy=lerp(lerp(tp[0][1],tp[1][1],Math.min(1,uu*2)),tp[2][1],Math.max(0,uu*2-1));
+        glowDot(ctx,SX(hx),SY(hy),10,[255,215,150],e6);
+        ctx.globalAlpha=e6; ctx.strokeStyle='#ff7a8a'; ctx.lineWidth=2.5; const ex=SX(.38), ey=SY(.5); ctx.beginPath(); ctx.moveTo(ex-6,ey-6); ctx.lineTo(ex+6,ey+6); ctx.moveTo(ex+6,ey-6); ctx.lineTo(ex-6,ey+6); ctx.stroke(); ctx.globalAlpha=1;
+        line([[.8+.16,-.14+.16],[.8,-.14],[.8-.16,-.14+.16]],p=>p,'#fff0d0',1.3,.9*e6);
+        line([[.68,-.04],[-.55,.06]],p=>p,'#ff7a8a',1.6,.85*e6,[6,5]);
+        txt('to III: needs a path flatter than 45°',.07,.1,{align:'center',color:'#ffb0bb',alpha:e6});
+        txt('Einstein–Rosen bridge (T = 0)',-.55,-.075,{align:'center',color:'#8fe9ff',alpha:e6,font:"700 12px Manrope, sans-serif"});
+        this.inset(ctx,cT,e6,m);
+      }
+    }
+    /* ---------- Kerr tower ---------- */
+    const k7=sm(s,6.15,6.75);
+    if(k7>.01){
+      const build=sm(s,6.2,7.0)*7.5;
+      const fills={ext:[150,200,255],bh:[255,150,70],in:[195,155,255],neg:[255,120,200],wh:[120,230,220]};
+      for(const R of this.kr){const al=clamp((build-(R.cy+1.6))*1.4,0,1)*k7; if(al<.01) continue;
+        ctx.globalAlpha=al; ctx.fillStyle=rgba(fills[R.type],R.type==='ext'?.09:.13); ctx.strokeStyle='rgba(220,230,255,.55)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); R.poly.forEach((p,i)=>i?ctx.lineTo(SX(p[0]),SY(p[1])):ctx.moveTo(SX(p[0]),SY(p[1]))); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha=1;
+        const big=R.cy>-.6&&R.cy<2.6; if(big){const lab=R.lab; txt(lab,R.cx,R.cy,{align:'center',alpha:al*.95,color:R.type==='ext'?'#d7ebff':R.type==='bh'?'#ffd0a6':R.type==='wh'?'#b8fff3':R.type==='neg'?'#ffc3e6':'#e2d2ff',font:R.type==='ext'?"700 12.5px Manrope, sans-serif":"600 11.5px Manrope, sans-serif"});}}
+      for(const sc of this.scri){const al=clamp((build-(sc[1][1]+1.6))*1.4,0,1)*k7; ctx.save(); ctx.shadowColor='rgba(150,230,255,1)'; ctx.shadowBlur=8; line(sc,p=>p,'#9fe8ff',1.6,.8*al); ctx.restore();}
+      for(const [x,y0,y1] of this.rings){const al=clamp((build-(y0+1.6))*1.4,0,1)*k7; if(al<.01) continue;
+        ctx.save(); ctx.shadowColor='rgba(255,230,160,1)'; ctx.shadowBlur=12; line([[x,y0],[x,y1]],p=>p,'#fff1c8',2.2,al,[7,5]); ctx.restore();}
+      const lab=sm(s,6.6,6.9)*(1-sm(s,7.6,7.9));
+      if(lab>.01){txt('ring singularity, r = 0',-.53,1.32,{align:'right',color:'#fff1c8',alpha:lab,font:"700 11.5px Manrope, sans-serif"});
+        txt('r₊',.27,.2,{font:MF,alpha:lab,color:'#cfe6ff'}); txt('r₋',.29,.8,{font:MF,alpha:lab,color:'#d9c4ff'});
+        txt('…and so on, forever',0,3.2,{align:'center',alpha:lab*.8,color:'rgba(220,230,255,.75)'}); }
+      /* traveller */
+      const tA=sm(s,7.02,7.25)*k7;
+      if(tA>.01&&ti>0){const pts=this.trav.slice(0,ti+1);
+        ctx.save(); ctx.shadowColor='rgba(255,200,120,1)'; ctx.shadowBlur=14; line(pts,p=>p,'#ffcf8a',3,tA); ctx.restore();
+        const [hx,hy]=head; glowDot(ctx,SX(hx),SY(hy),16,[255,225,170],tA);
+        line([[hx-.12,hy+.12],[hx,hy],[hx+.12,hy+.12]],p=>p,'#fff0d0',1.3,.85*tA);
+        if(tf>.97) txt('arrives in a new universe',hx+.08,hy+.1,{color:'#ffe3b8',alpha:tA*sm(tf,.97,1),font:"700 13px Manrope, sans-serif"});}
+      ctx.globalCompositeOperation='destination-out';
+      const fadeT=ctx.createLinearGradient(0,0,0,h*.16); fadeT.addColorStop(0,'rgba(0,0,0,1)'); fadeT.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=fadeT; ctx.fillRect(0,0,w,h*.16);
+      const by=m?h*.6:h; const fadeB=ctx.createLinearGradient(0,by-h*.16,0,by); fadeB.addColorStop(0,'rgba(0,0,0,0)'); fadeB.addColorStop(1,'rgba(0,0,0,1)'); ctx.fillStyle=fadeB; ctx.fillRect(0,by-h*.16,w,h-by+h*.16);
+      ctx.globalCompositeOperation='source-over';
+    }
+  }
+  /* small hourglass showing the throat of the Einstein-Rosen bridge pinching off */
+  inset(ctx,cT,al,m){const bw=m?96:130, bh=m?96:130, x0=this.w-bw-14, y0=m?12:this.h*.1;
+    ctx.save(); ctx.globalAlpha=al; ctx.fillStyle='rgba(6,10,26,.78)'; ctx.strokeStyle='rgba(143,233,255,.35)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect?ctx.roundRect(x0,y0,bw,bh,12):ctx.rect(x0,y0,bw,bh); ctx.fill(); ctx.stroke();
+    const xc=x0+bw/2, yc=y0+bh/2-6, sc=bw*.09; let rt=0; const T2=cT*cT;
+    if(T2<1){let lo=0,hi=1; for(let i=0;i<40;i++){const mm=(lo+hi)/2; ((mm-1)*Math.exp(mm)<-T2)?lo=mm:hi=mm;} rt=(lo+hi)/2;}
+    const gap=T2>=1?(cT-1)*bh*.9:0;
+    ctx.strokeStyle='#8fe9ff'; ctx.lineWidth=1.6;
+    for(const sgn of [1,-1]){for(const side of [1,-1]){ctx.beginPath();
+      for(let i=0;i<=30;i++){const z=i/30*3.6; const rho=rt+z*z/4; const X=xc+side*rho*sc, Y=yc-sgn*(z*sc*1.1+gap/2); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);} ctx.stroke();}}
+    if(T2>=1){glowDot(ctx,xc,yc-gap/2,7,[255,120,140],1); glowDot(ctx,xc,yc+gap/2,7,[255,120,140],1);}
+    label(ctx,T2<1?`throat ${rt.toFixed(2)} rₛ`:'pinched off',xc,y0+bh-12,{align:'center',color:T2<1?'#bff3ff':'#ff9aa6',font:"600 11px Manrope, sans-serif"});
+    ctx.restore();}
+}
+
+/* ================= Chapter 5: wormhole explorer (Einstein-Rosen vs traversable) ================= */
+function throatRadius(T){const T2=T*T; if(T2>=1) return 0; let lo=0,hi=1; for(let i=0;i<44;i++){const m=(lo+hi)/2; ((m-1)*Math.exp(m)<-T2)?lo=m:hi=m;} return (lo+hi)/2;}
+class Wormhole extends Canvas2D{
+  constructor(cv){super(cv,2); this.mode='er'; this.mix=0; this.T=-.6; this.r0=1; this.play=!reduced; this.yaw=.5; this.pitch=.36; this.tglow=0; this.trav=0; this.thr=null;
+    this.sl=Q('#wh-s'); this.o=Q('#wh-o'); this.lbl=Q('#wh-lbl'); this.out=Q('#wh-out'); this.btn=Q('#wh-play');
+    this.btn.textContent=this.play?'Pause':'Play';
+    this.sl.addEventListener('input',()=>{const v=+this.sl.value; if(this.mode==='er'){this.T=v; if(this.play){this.play=false; this.btn.textContent='Play';}} else this.r0=v; this.ui();});
+    this.btn.addEventListener('click',()=>{this.play=!this.play; this.btn.textContent=this.play?'Pause':'Play';});
+    QA('#wh-mode button').forEach(b=>b.addEventListener('click',()=>{QA('#wh-mode button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); this.setMode(b.dataset.v);}));
+    let drag=false,lx=0,ly=0;
+    cv.addEventListener('pointerdown',e=>{drag=true; lx=e.clientX; ly=e.clientY;});
+    addEventListener('pointermove',e=>{if(!drag) return; this.yaw+=(e.clientX-lx)*.01; if(e.pointerType==='mouse') this.pitch=clamp(this.pitch+(e.clientY-ly)*.006,-.25,1.2); lx=e.clientX; ly=e.clientY;});
+    addEventListener('pointerup',()=>{drag=false;}); addEventListener('pointercancel',()=>{drag=false;});
+    this.drag=()=>drag;
+    Fly.sources.throat=()=>this.thr?this.vp(this.thr.x,this.thr.y):null; Fly.emit.throat=()=>{this.tglow=1;};
+    this.ui();}
+  setMode(v){this.mode=v; const er=v==='er';
+    this.sl.min=er?'-1.2':'0.5'; this.sl.max=er?'1.4':'2'; this.sl.step=er?'0.005':'0.01'; this.sl.value=String(er?this.T:this.r0);
+    this.lbl.innerHTML=er?'Kruskal time <i>T</i>':'Throat radius <i>r</i><sub>0</sub> (in units of <i>r</i><sub>s</sub>)';
+    this.btn.textContent=this.play?'Pause':'Play'; this.ui();}
+  ui(){if(this.mode==='er'){const rt=throatRadius(this.T); this.o.textContent=this.T.toFixed(2);
+      this.out.innerHTML=Math.abs(this.T)<1?`<b>Throat radius</b> ${rt.toFixed(3)} rₛ, circumference ${(2*PI*rt).toFixed(2)} rₛ. ${Math.abs(this.T)<.05?'Widest moment: the bridge is fully open.':this.T<0?'Opening up…':'Closing…'}`:
+        (this.T>=1?'<b>Pinched off.</b> Each universe now ends at its own singularity; nothing that started across can finish.':'<b>Not yet formed.</b> Before T = −1 the two sides are separate white-hole singularities.');}
+    else{this.o.textContent=this.r0.toFixed(2)+' rₛ'; this.out.innerHTML=`<b>Held open</b> at r₀ = ${this.r0.toFixed(2)} rₛ by exotic matter (ρ + pᵣ < 0 at the throat). The traveller passes straight through.`;}}
+  frame(dt,t){const {ctx,w,h}=this; ctx.clearRect(0,0,w,h);
+    if(this.play){ if(this.mode==='er'){this.T+=dt*.26; if(this.T>1.4) this.T=-1.2; this.sl.value=this.T.toFixed(3); this.ui();} }
+    this.mix+=((this.mode==='tr'?1:0)-this.mix)*(1-Math.exp(-dt*2.2)); this.tglow*=Math.exp(-dt*.9);
+    if(!this.drag()&&!reduced) this.yaw+=dt*.14;
+    const mx=sm(this.mix,0,1), T=this.T, rt=throatRadius(T), gap=Math.abs(T)>1?(Math.abs(T)-1)*2.4:0, r0=this.r0, Rm=5;
+    const prof=(u,sg)=>{const rE=rt+(Rm-rt)*u*u, zE=sg*(gap/2+2*Math.sqrt(Math.max(0,rE-rt)));
+      const rT=r0+(Rm-r0)*u*u, zT=sg*r0*Math.acosh(Math.max(1,rT/r0)); return [lerp(rE,rT,mx),lerp(zE,zT,mx)];};
+    const S=Math.min(w/(2*5.7),h/(2*6.1)), cx=w/2, cy=h/2;
+    const cyw=Math.cos(this.yaw), syw=Math.sin(this.yaw), cp=Math.cos(this.pitch), sp=Math.sin(this.pitch), F=16;
+    const proj=(X,Y,Z)=>{const xv=X*cyw-Y*syw, yd=X*syw+Y*cyw; const up=Z*cp+yd*sp, dep=yd*cp-Z*sp; const k=F/(F+dep); return [cx+xv*S*k,cy-up*S*k,dep];};
+    const colE=[143,214,255], colT=[255,143,199], col=[0,1,2].map(i=>lerp(colE[i],colT[i],mx));
+    const front=new Path2D(), back=new Path2D(); const add=(a,b)=>{const P=(a[2]+b[2])<0?front:back; P.moveTo(a[0],a[1]); P.lineTo(b[0],b[1]);};
+    const NU=coarse?14:20, NM=coarse?16:22, NS=48;
+    for(const sg of [1,-1]){
+      for(let i=0;i<=NU;i++){const u=i/NU; const [rr,z]=prof(u,sg); let prev=null; for(let j=0;j<=NS;j++){const ph=j/NS*TAU; const q=proj(rr*Math.cos(ph),rr*Math.sin(ph),z); if(prev) add(prev,q); prev=q;}}
+      for(let j=0;j<NM;j++){const ph=j/NM*TAU; let prev=null; for(let i=0;i<=30;i++){const u=i/30; const [rr,z]=prof(u,sg); const q=proj(rr*Math.cos(ph),rr*Math.sin(ph),z); if(prev) add(prev,q); prev=q;}}}
+    ctx.lineWidth=1; ctx.strokeStyle=rgba(col,.14); ctx.stroke(back); ctx.lineWidth=1.25; ctx.strokeStyle=rgba(col,.62); ctx.stroke(front);
+    ctx.globalCompositeOperation='lighter';
+    const c0=proj(0,0,0); this.thr={x:c0[0],y:c0[1]}; glowDot(ctx,c0[0],c0[1],S*1.6,col,.18+.5*this.tglow);
+    for(const sg of [1,-1]){const [rr,z]=prof(0,sg); if(rr<.02) continue; ctx.beginPath(); for(let j=0;j<=64;j++){const ph=j/64*TAU; const q=proj(rr*Math.cos(ph),rr*Math.sin(ph),z); j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}
+      ctx.strokeStyle=rgba([255,240,220],.8); ctx.lineWidth=2+3*this.tglow; ctx.stroke();}
+    const pinched=mx<.5&&Math.abs(T)>=1;
+    if(pinched){for(const sg of [1,-1]){const q=proj(0,0,sg*gap/2); glowDot(ctx,q[0],q[1],14,[255,110,130],1);}}
+    /* traveller */
+    const phT=-this.yaw+.55; let tu,tsg,dead=false,show=true;
+    if(mx>.5){this.trav=(this.trav+dt*(reduced?.03:.11))%1; const uu=1-2*this.trav; tsg=uu>=0?1:-1; tu=Math.abs(uu);}
+    else{ if(T<-1){show=false;} tu=clamp(1-(T+1)*.45,.08,1); tsg=1; dead=T>=1; }
+    if(show){const [rr,z]=prof(tu,tsg); const q=proj(rr*Math.cos(phT),rr*Math.sin(phT),z);
+      glowDot(ctx,q[0],q[1],12,dead?[255,90,110]:[255,230,170],1);
+      if(dead) label(ctx,'crushed',q[0]+12,q[1],{color:'#ff9aa6',font:"700 12px Manrope, sans-serif"});}
+    ctx.globalCompositeOperation='source-over';
+    const qa=proj(0,0,prof(1,1)[1]+.5), qb=proj(0,0,prof(1,-1)[1]-.5);
+    label(ctx,'universe A',qa[0],qa[1],{align:'center',color:'rgba(230,236,255,.75)'}); label(ctx,'universe B',qb[0],qb[1],{align:'center',color:'rgba(230,236,255,.75)'});
+  }
+}
+
+/* ================= boot ================= */
+(function init(){
+  const safe=(name,fn)=>{try{fn();}catch(e){console.error('['+name+']',e);}};
+  safe('title',splitTitle); safe('math',renderMath); safe('headings',splitHeadings);
+  safe('sky',()=>Sky.init()); safe('theme',()=>Theme.init()); safe('hero',()=>Hero.init());
+  safe('collapse',()=>new Collapse(Q('#collapse')));
+  safe('twins',()=>{new Twin(Q('#twin-s'),0); new Twin(Q('#twin-k'),.95);});
+  safe('potential',()=>new Potential(Q('#pot')));
+  safe('orbit',()=>new OrbitLab(Q('#orbit')));
+  safe('anatomy',()=>new Anatomy(Q('#anatomy')));
+  safe('radii',initRadii);
+  safe('wave',()=>new Wave(Q('#wave')));
+  safe('penrose',()=>new PenroseStage(Q('#pmap')));
+  safe('wormhole',()=>new Wormhole(Q('#worm')));
+  safe('calc',initCalc);
+  safe('fit',fitEqs);
+  let tm=0; addEventListener('resize',()=>{clearTimeout(tm); tm=setTimeout(fitEqs,180);});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>safe('fit',fitEqs));
+  QA('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open) fitEqs();}));
+  QA('#gauge a,.cue').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href'); const el=Q(id); if(!el) return; e.preventDefault(); el.scrollIntoView({behavior:reduced?'auto':'smooth'});}));
+  safe('fly',()=>Fly.init());
+  Engine.start();
+})();
+
+</script>
+</body>
+</html>
